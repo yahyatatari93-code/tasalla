@@ -116,7 +116,7 @@ async function renderAccount(){
       document.querySelectorAll("[data-av]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
     $("#lb").onclick=async()=>{const box=$("#lbBox");box.innerHTML=`<p class="o-wait">${dots()}</p>`;const rows=await TGO.leaderboard(20);
       box.innerHTML=rows.length?`<div class="o-tbl">${rows.map((r,i)=>`<div class="o-tr ${i===0?"first":""}"><span>${i+1}</span>${av(r.avatar,34)}<span>${esc(r.username)}</span><b>${r.points}</b></div>`).join("")}</div>`:`<p class="o-note">لسّا ما في نتائج.</p>`};
-    $("#out").onclick=async()=>{await TGO.signOut();toast("طلعت من حسابك");view="home";render()};
+    $("#out").onclick=async()=>{await TGO.signOut();acctTab="in";toast("طلعت من حسابك");view="home";render()};
     $("#del").onclick=()=>TG.confirmExit?confirmDel():null;
     $("#back").onclick=()=>{view=room?"room":"home";render()};
     return;
