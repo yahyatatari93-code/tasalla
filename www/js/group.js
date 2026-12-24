@@ -236,6 +236,7 @@ function avFace(p,cc){const q=window.TG&&TG.crew.byName(p);return q?`<span class
 /* النواة المشتركة (الشلة المحفوظة، الأفاتارات، الشاشة ما بتطفي، الصوت). بتنحمّل لحالها إذا مو موجودة */
 (function(){if(window.TG)return;const sc=document.createElement("script");sc.src="js/tg-core.js";sc.onload=()=>{if(!G&&document.querySelector("#crewSlot"))renderSetup()};document.head.appendChild(sc)})();
 let G=null, cleanup=null;
+window.__tgPlaying=()=>!!G&&!G.totSaved;
 const $=s=>document.querySelector(s);
 const stage=$("#stage");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

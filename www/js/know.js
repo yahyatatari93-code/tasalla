@@ -50,6 +50,7 @@ const HOME=IN_APP?"couple.html":null;
 function pushHist(e){if(!COUPLE)return;const k=COUPLE.p.map(x=>x.n).sort().join("|"),h=ld("tg_couple_hist",{});(h[k]=h[k]||[]).push(Object.assign({t:Date.now()},e));h[k]=h[k].slice(-30);sv("tg_couple_hist",h)}
 const T=window.TG||null;
 let G=null;
+window.__tgPlaying=()=>!!G&&G.phase!=="end";
 
 /* صوت */
 let AC=null;function tone(f,d=.15,t="sine",v=.2,w=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const s=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}

@@ -77,6 +77,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const app=document.getElementById("app");const $=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)];
 let F=ld("imp_file",{p:[{n:"",g:"m"},{n:"",g:"f"}],rel:"",fights:[],jealous:"",annoy:["",""],inl:"",ex:"",last:"",promise:"",limits:[]});
 let G=null;
+window.__tgPlaying=()=>!!G&&G.phase!=="end";
 const COUPLE=ld("tg_couple_v1",null);
 if(COUPLE){const same=F.p.map(x=>x.n).join("|")===COUPLE.p.map(x=>x.n).join("|");F.p=COUPLE.p.map(x=>({n:x.n,g:x.g}));if(!same){Object.assign(F,{rel:"",fights:[],jealous:"",annoy:["",""],inl:"",ex:"",last:"",promise:""})}sv("imp_file",F)}
 const T=window.TG||null;

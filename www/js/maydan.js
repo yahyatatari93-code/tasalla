@@ -477,6 +477,7 @@ const emoNow=T=>Math.max(10,Math.round(T.v*emoPct(T)/10)*10);
 try{GAMES.chain.short="45 ثانية، بالدور، وصلوا لرقم كبير";GAMES.chain.how=GAMES.chain.how.map(h=>h.replace(/40 ثانية/g,"45 ثانية"))}catch(e){}
 const SIZES={quick:{n:"سريعة",cols:4,vals:[100,200,300,500],lvs:[1,2,3,5],sp:["kanz","bomb","freeze","duel"],min:"≈ 25 دقيقة"},
              full:{n:"كاملة",cols:5,vals:[100,200,300,400,500],lvs:[1,2,3,4,5],sp:["kanz","kanz","bomb","bomb","freeze","freeze","duel","duel"],min:"≈ 50 دقيقة"}};
+window.__tgPlaying=()=>!!S&&!S.lab&&!["setup","end"].includes(S.phase);
 let setup=LS.get("maydan_setup",{teams:[TEAM_DEF[0].n,TEAM_DEF[1].n],size:"quick"});
 if(!setup.format)setup.format="cup";
 if(!Array.isArray(setup.emoCats)||!setup.emoCats.length)setup.emoCats=["egfilm","syser","egser","proverb","song","food","world","toon","foot","place","brand","life","people"];
