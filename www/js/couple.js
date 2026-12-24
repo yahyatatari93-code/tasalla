@@ -52,10 +52,10 @@ function render(){
     ${gauge(m.match,"التوافق",m.match==null?"من «مين بيعرفني أكتر»":m.knowN>1?`معدّلكم ${m.matchAvg}% بـ${m.knowN} جولات`:"آخر جولة","#9F91F6")}</section>
   <p class="verdict">${verdict(m)}</p>
   <section class="games">
+    <a class="game" href="online.html?g=know" style="--c:#22BFA0"><span class="gi">🌐</span><div><b>كل واحد بمكان (أونلاين)</b><small>التلات ألعاب من موبايلين، حتى لو كنتو ببلدين</small></div><span class="go">‹</span></a>
     <a class="game" href="${LINK.imp}" style="--c:#FF4D4D"><span class="gi">🔥</span><div><b>مستحيل تكملوا للآخر</b><small>بتقيس الصراحة · قدام الشلة · 5 مستويات</small></div><span class="go">‹</span></a>
     <a class="game" href="${LINK.know}" style="--c:#9F91F6"><span class="gi">✋</span><div><b>مين بيعرفني أكتر؟</b><small>بتقيس التوافق · «٣، ٢، ١» وجاوبوا سوا</small></div><span class="go">‹</span></a>
     <a class="game" href="${LINK.truth}" style="--c:#FF6B8B"><span class="gi">🪜</span><div><b>سلّم الحقيقة</b><small>سهرة لحالكم · درجة ورا درجة</small></div><span class="go">‹</span></a>
-    <a class="game" href="online.html?g=know" style="--c:#22BFA0"><span class="gi">🌐</span><div><b>كل واحد بمكان (أونلاين)</b><small>التلات ألعاب من موبايلين، حتى لو كنتو ببلدين</small></div><span class="go">‹</span></a>
   </section>`;
   $("#chg").onclick=pick;
 }
@@ -63,6 +63,10 @@ function pick(){
   const c=couple();
   app.innerHTML=`<div class="top">${IN_APP?`<a class="ib" href="index.html" aria-label="الرئيسية">⌂</a>`:"<span></span>"}<span class="kick">الثنائي</span></div>
   <section class="hero"><h1>مين الثنائي؟</h1><p>اختاروا اتنين من الشلة المحفوظة، أو ضيفوا حالكم. بعدها كل الألعاب بتعرفكم، ونتايجكم بتنحفظ لتشوفوا قدّيش صريحين وقدّيش متوافقين.</p></section>
+  <section class="games" style="margin-bottom:14px">
+    <a class="game" href="online.html?g=know" style="--c:#22BFA0"><span class="gi">🌐</span><div><b>كل واحد بمكان (أونلاين)</b><small>التلات ألعاب من موبايلين، حتى لو كنتو ببلدين</small></div><span class="go">‹</span></a>
+  </section>
+  <p style="text-align:center;opacity:.7;margin:0 0 8px">أو العبوا على موبايل واحد:</p>
   <div class="card" id="cp"></div><button class="btn go" id="ok" disabled>يلّا</button>${c?`<button class="btn ghost" id="back">رجوع</button>`:""}`;
   let chosen=[];
   const pre=c?c.p.map(x=>(TG.crew.byName(x.n)||{}).id).filter(Boolean):null;
