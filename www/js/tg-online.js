@@ -37,7 +37,7 @@ async function nameToEmail(u){
 }
 const AR_ERR={
   "Invalid login credentials":"الاسم أو كلمة السر غلط",
-  "User already registered":"هالاسم محجوز، جرّب اسم تاني",
+  "User already registered":"هالاسم محجوز. إذا هو حسابك اختار «دخول»، أو جرّب اسم تاني",
   "Email not confirmed":"الحساب لسّا ما تفعّل (لازم نطفي تأكيد الإيميل من إعدادات Supabase)",
   "Password should be at least 6 characters":"كلمة السر لازم تكون 6 أحرف أو أكتر"
 };
