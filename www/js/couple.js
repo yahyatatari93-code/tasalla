@@ -55,7 +55,7 @@ function render(){
     <a class="game" href="${LINK.imp}" style="--c:#FF4D4D"><span class="gi">🔥</span><div><b>مستحيل تكملوا للآخر</b><small>بتقيس الصراحة · قدام الشلة · 5 مستويات</small></div><span class="go">‹</span></a>
     <a class="game" href="${LINK.know}" style="--c:#9F91F6"><span class="gi">✋</span><div><b>مين بيعرفني أكتر؟</b><small>بتقيس التوافق · «٣، ٢، ١» وجاوبوا سوا</small></div><span class="go">‹</span></a>
     <a class="game" href="${LINK.truth}" style="--c:#FF6B8B"><span class="gi">🪜</span><div><b>سلّم الحقيقة</b><small>سهرة لحالكم · درجة ورا درجة</small></div><span class="go">‹</span></a>
-    <a class="game" href="online.html?g=know" style="--c:#22BFA0"><span class="gi">🌐</span><div><b>كل واحد بمكان (أونلاين)</b><small>«مين بيعرفني أكتر» و«سلّم الحقيقة» من موبايلين، حتى لو كنتو ببلدين</small></div><span class="go">‹</span></a>
+    <a class="game" href="online.html?g=know" style="--c:#22BFA0"><span class="gi">🌐</span><div><b>كل واحد بمكان (أونلاين)</b><small>التلات ألعاب من موبايلين، حتى لو كنتو ببلدين</small></div><span class="go">‹</span></a>
   </section>`;
   $("#chg").onclick=pick;
 }

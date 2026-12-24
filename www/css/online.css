@@ -104,3 +104,12 @@
 .o-link{background:none;border:0;color:var(--coral-ink);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:underline;padding:6px}
 
 @media (prefers-reduced-motion:reduce){.o-p,.o-secret.flip,.o-toast{animation:none}}
+
+/* جرس الميدان */
+.o-buzz{width:min(78vw,300px);aspect-ratio:1;margin:6px auto;border-radius:50%;border:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 60%,#000));box-shadow:0 18px 0 color-mix(in srgb,var(--c) 50%,#000),0 30px 60px -10px #000;transition:transform .08s,box-shadow .08s;filter:saturate(.35) brightness(.6)}
+.o-buzz span{font-size:4rem;line-height:1}.o-buzz b{font-family:var(--display);font-size:2rem}
+.o-buzz.on{filter:none;animation:bzp 1.2s ease-in-out infinite}
+.o-buzz.on:active{transform:translateY(12px);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 50%,#000),0 14px 30px -10px #000}
+.o-buzz.won{filter:none;box-shadow:0 0 0 10px color-mix(in srgb,var(--c) 40%,transparent),0 18px 0 color-mix(in srgb,var(--c) 50%,#000)}
+@keyframes bzp{50%{transform:scale(1.03)}}

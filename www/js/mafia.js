@@ -119,6 +119,7 @@ function renderSetup(){
   <section class="hero"><span class="chip red">${ic("moon")} موبايل واحد وراوي</span>
     <h1>مافيا <em>الحارة</em></h1>
     <p>واحد بيكون الراوي وما بيلعب، وبيمسك الموبايل. بالليل الكل بيغمّض، والموبايل بينادي الأدوار بالصوت، وكل واحد بيأشّر بإيده بلا ما يحكي. ما حدا بيلمس الموبايل غير الراوي.</p></section>
+  <a class="btn ghost" href="online.html?g=mafia" style="display:flex;justify-content:center;text-decoration:none">🌐 العبوها أونلاين: كل واحد دورو على موبايلو</a>
   ${saved&&saved.phase&&saved.phase!=="over"&&saved.phase!=="setup"?`<button class="btn main" data-a="resume">كمّلوا اللعبة اللي وقفت (الجولة ${saved.round})</button>`:""}
   ${T?`<div class="card" id="crewBox"></div><p class="seat" style="margin:-6px 4px 0">اختاروا الأسماء بترتيب القعدة: كل واحد على يمين اللي قبله. الترتيب بيحدد مين بيحكي أول بالنهار.</p>`:`<div class="card"><h3>اللاعبين بترتيب القعدة</h3>
     <div class="addrow"><input id="nmIn" placeholder="اسم اللاعب" maxlength="16" autocomplete="off" aria-label="اسم اللاعب"><button data-a="add" aria-label="ضيف">+</button></div>

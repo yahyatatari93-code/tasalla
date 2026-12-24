@@ -461,3 +461,5 @@ body.mirror .stage{cursor:none}
   .emo{font-size:clamp(3rem,9vh,6.5rem)}
 }
 
+
+.top:has(#homeBtn[hidden]) #onlineBtn{display:none}

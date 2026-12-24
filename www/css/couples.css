@@ -169,3 +169,5 @@
 .prizes button[aria-pressed=true]{border-color:var(--saffron);background:color-mix(in srgb,var(--saffron) 14%,var(--surface))}
 @media (max-width:380px){.pduo{grid-template-columns:1fr}}
 .linkish{background:none;border:0;padding:0;color:var(--spy);font:inherit;font-size:.86rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+.top:has(#homeBtn[hidden]) #onlineBtn{display:none}
