@@ -174,6 +174,7 @@ function wire(){
     xSound(P);if(view==="room")render()});
   room.on("priv",d=>{V=d;if(view==="room")render()});
   room.on("kick",()=>{toast("المضيف سكّر السهرة");leaveRoom(true)});
+  room.on("revived",()=>{if(room.host){if(H){push(true);(H.roster||[]).forEach(privTo)}}else room.act("hello",{})});
   if(room.host)room.on("act:x",(d,f)=>xAct(d,f));
   if(room.host){
     room.on("act:hello",(d,f)=>{push(true);privTo(f)});
@@ -197,9 +198,10 @@ function playersHTML(mark){
 
 function renderRoom(){
   const ph=P?P.phase:"lobby";
-  if(!P){stage.innerHTML=`<section class="o-card o-hero"><div class="o-emo">📡</div><h1 class="o-h">عم نوصل للسهرة</h1><p class="o-wait">${dots()}</p></section>`;return}
+  const hostHere=room.host||room.players.some(p=>p.host);
+  if(!P&&hostHere){stage.innerHTML=`<section class="o-card o-hero"><div class="o-emo">📡</div><h1 class="o-h">عم نوصل للسهرة</h1><p class="o-note">إذا طوّل، يمكن المضيف طالع من التطبيق لحظة (عم يبعت الكود). خلّيك هون، أول ما يرجع بتفوت.</p><p class="o-wait">${dots()}</p></section>`;return}
   if(!room.host&&!room.players.some(p=>p.host)){
-    stage.innerHTML=`<section class="o-card o-hero"><div class="o-emo">🚪</div><h1 class="o-h">المضيف مو موجود</h1><p class="o-sub">يمكن طلع أو قطع عندو النت. إذا رجع بتكمّلو من محل ما وقفتو.</p><p class="o-wait">${dots()}</p></section>
+    stage.innerHTML=`<section class="o-card o-hero"><div class="o-emo">⏳</div><h1 class="o-h">ناطرين المضيف يرجع</h1><p class="o-sub">يمكن طلع من التطبيق لحظة (عم يبعت الكود لحدا) أو قطع عندو النت. أول ما يرجع بتكمّلو من محل ما وقفتو، ما في داعي تطلع.</p><p class="o-note">كود السهرة: <b>${room.code}</b></p><p class="o-wait">${dots()}</p></section>
     <button class="o-btn ghost" id="lv" type="button">اطلع من السهرة</button>`;$("#lv").onclick=()=>leaveRoom();return}
   if(ph==="lobby")return renderLobby();
   if(P.game==="spy")return renderSpy();

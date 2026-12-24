@@ -116,14 +116,25 @@ function joinLink(code){return SITE+"/online.html?c="+code}
 class Room{
   constructor(code,opts={}){
     this.code=cleanCode(code);this.host=!!opts.host;this.me=me();
-    this.players=[];this.handlers={};this.joined=false;
-    this.ch=sb.channel("tg:"+this.code,{config:{presence:{key:this.me.id},broadcast:{self:false,ack:false}}});
-    this.ch.on("broadcast",{event:"m"},({payload})=>{
-      if(!payload)return;if(payload.to&&payload.to!==this.me.id)return;
+    this.players=[];this.handlers={};this.joined=false;this.closed=false;this.at=Date.now();
+    this._mk();
+    // لما الموبايل يرجع من الخلفية (مثلاً بعد ما بعتت الكود عالواتساب) منرجع نتصل
+    this._wake=()=>{if(!this.closed&&document.visibilityState==="visible")this.revive()};
+    document.addEventListener("visibilitychange",this._wake);
+    window.addEventListener("online",this._wake);
+    window.addEventListener("focus",this._wake);
+    this._hb=setInterval(()=>{if(!this.closed&&this.ch&&this.ch.state!=="joined"&&this.ch.state!=="joining")this.revive()},5000);
+  }
+  _mk(){
+    const ch=sb.channel("tg:"+this.code,{config:{presence:{key:this.me.id},broadcast:{self:false,ack:false}}});
+    this.ch=ch;
+    ch.on("broadcast",{event:"m"},({payload})=>{
+      if(ch!==this.ch||!payload)return;if(payload.to&&payload.to!==this.me.id)return;
       this._emit(payload.t,payload.d,payload.f);
     });
-    this.ch.on("presence",{event:"sync"},()=>{
-      const st=this.ch.presenceState();const list=[];
+    ch.on("presence",{event:"sync"},()=>{
+      if(ch!==this.ch)return;
+      const st=ch.presenceState();const list=[];
       for(const k in st){const p=st[k][st[k].length-1];if(p)list.push({id:k,name:p.name,avatar:p.avatar,g:p.g||"m",host:!!p.host,at:p.at||0,acct:!!p.acct})}
       list.sort((a,b)=>(b.host-a.host)||(a.at-b.at));
       const before=new Set(this.players.map(p=>p.id));
@@ -136,17 +147,30 @@ class Room{
   }
   on(t,fn){(this.handlers[t]=this.handlers[t]||[]).push(fn);return this}
   _emit(t,d,f){(this.handlers[t]||[]).forEach(fn=>{try{fn(d,f)}catch(e){console.error(e)}})}
+  _track(){return this.ch.track({name:this.me.name,avatar:this.me.avatar,g:this.me.g||"m",host:this.host,at:this.at,acct:!!this.me.uid})}
   connect(){
     return new Promise((res,rej)=>{
-      let done=false;const to=setTimeout(()=>{if(!done){done=true;rej(new Error("ما قدرنا نوصل للغرفة، تأكد من الإنترنت"))}},12000);
-      this.ch.subscribe(async s=>{
-        if(s==="SUBSCRIBED"&&!done){
-          done=true;clearTimeout(to);this.joined=true;
-          await this.ch.track({name:this.me.name,avatar:this.me.avatar,g:this.me.g||"m",host:this.host,at:Date.now(),acct:!!this.me.uid});
-          res(this);
-        }else if((s==="CHANNEL_ERROR"||s==="TIMED_OUT")&&!done){done=true;clearTimeout(to);rej(new Error("ما قدرنا نوصل للغرفة، تأكد من الإنترنت"))}
+      let done=false;const ch=this.ch;const to=setTimeout(()=>{if(!done){done=true;rej(new Error("ما قدرنا نوصل للغرفة، تأكد من الإنترنت"))}},12000);
+      ch.subscribe(async s=>{
+        if(ch!==this.ch)return;
+        if(s==="SUBSCRIBED"){
+          this.joined=true;
+          try{await this._track()}catch(e){}
+          if(!done){done=true;clearTimeout(to);res(this)}else this._emit("revived",{});
+        }else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT"||s==="CLOSED"){
+          this.joined=false;
+          if(!done){done=true;clearTimeout(to);rej(new Error("ما قدرنا نوصل للغرفة، تأكد من الإنترنت"))}
+        }
       });
     });
+  }
+  /* رجوع الاتصال بعد ما الموبايل نام أو راح النت */
+  async revive(){
+    if(this.closed||this._reviving)return;
+    if(this.ch&&this.ch.state==="joined"){try{await this._track()}catch(e){}this._emit("revived",{});return}
+    this._reviving=true;
+    try{try{await sb.removeChannel(this.ch)}catch(e){}this.joined=false;this._mk();await this.connect();this._emit("revived",{})}
+    catch(e){}finally{this._reviving=false}
   }
   /* لكل الموجودين */
   send(t,d){if(!this.joined)return;this.ch.send({type:"broadcast",event:"m",payload:{t,d,f:this.me.id}})}
@@ -155,7 +179,8 @@ class Room{
     if(!this.joined)return;this.ch.send({type:"broadcast",event:"m",payload:{t,d,f:this.me.id,to:id}})}
   /* للمضيف: لاعب بيبعت حركة. إذا أنا المضيف بتوصل لعندي مباشرة */
   act(t,d){if(this.host){this._emit("act:"+t,d,this.me.id);return}this.send("act:"+t,d)}
-  async leave(){try{await this.ch.untrack()}catch(e){}try{await sb.removeChannel(this.ch)}catch(e){}this.joined=false}
+  async leave(){this.closed=true;clearInterval(this._hb);document.removeEventListener("visibilitychange",this._wake);window.removeEventListener("online",this._wake);window.removeEventListener("focus",this._wake);
+    try{await this.ch.untrack()}catch(e){}try{await sb.removeChannel(this.ch)}catch(e){}this.joined=false}
 }
 
 /* إنشاء غرفة: منتأكد إنو الكود مو مستعمل */
@@ -170,12 +195,22 @@ async function createRoom(){
   }
   throw new Error("ما قدرنا نفتح غرفة، جرّب كمان مرة");
 }
+async function roomExists(code){
+  try{const {data,error}=await sb.from("rooms").select("code,status,created_at").eq("code",code).maybeSingle();
+    if(error)return null;if(!data)return false;return data.status!=="ended"&&(Date.now()-new Date(data.created_at).getTime())<86400000}catch(e){return null}
+}
 async function joinRoom(code){
   code=cleanCode(code);if(code.length<4)throw new Error("الكود لازم يكون 4 أحرف");
+  const exists=roomExists(code);
   const r=new Room(code,{host:false});await r.connect();
   // منستنّى شوي لحتى توصل قائمة الموجودين
   for(let i=0;i<25&&!r.players.some(p=>p.host);i++)await new Promise(s=>setTimeout(s,200));
-  if(!r.players.some(p=>p.host)){await r.leave();throw new Error("ما في سهرة بهالكود، تأكد منّو")}
+  if(!r.players.some(p=>p.host)){
+    // المضيف ممكن يكون طالع من التطبيق لحظة (عم يبعت الكود). إذا الغرفة موجودة منفوت ومنستنّاه
+    const ok=await exists;
+    if(ok===false){await r.leave();throw new Error("ما في سهرة بهالكود، تأكد منّو")}
+    r.hostAway=true;
+  }
   return r;
 }
 async function setRoomStatus(code,status,game){try{await sb.from("rooms").update({status,game:game||null}).eq("code",code)}catch(e){}}
