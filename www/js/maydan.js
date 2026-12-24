@@ -1383,6 +1383,12 @@ if(false)TG.rules("maydan",[
   {i:"🔔",t:"اكبسوا على لونكم",d:"كل فريق بيكبس على لونه بالشاشة، أو على رقمه بالكيبورد أو أزرار الأركيد.",c:"#3CCFAE"},
   {i:"💣",t:"مربعات مخفية",d:"كنز، قنبلة موقوتة، سرقة، تجميد. وكل فريق معه مرآة وحدة بترجّع الضربة.",c:"#FF4D5E"}
 ],{title:"لوحة الميدان"});
+/* واجهة للأونلاين: أجراس الفرق من الموبايلات */
+window.MAYDAN_API={buzz:i=>buzz(i),state:()=>{if(!S||!S.teams)return null;const T=S.T;
+  const open=!!(T&&S.phase==="tile"&&((T.step==="play"&&["emoji","reveal"].includes(T.g))||(T.step==="steal"&&T.stealer==null)));
+  return {phase:S.phase,turn:S.turn,teams:S.teams.map(t=>({n:t.n,c:t.c,score:t.score})),open,
+    buzzer:T?(T.stealer!=null?T.stealer:(T.buzzer!=null?T.buzzer:null)):null,
+    can:S.teams.map((_,i)=>{try{return open&&canBuzz(T,i,T.step==="steal")&&!(T.locked||[]).includes(i)&&!(T.step==="steal"&&i===T.team)}catch(e){return false}})}}};
 render();
 requestAnimationFrame(loop);
 })();

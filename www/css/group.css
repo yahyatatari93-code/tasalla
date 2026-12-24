@@ -428,3 +428,6 @@
 .seatbtns{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}
 .seatbtns .btn{padding:14px 6px}
 .seatbtns .btn:disabled{opacity:.4}
+
+.top:has(#homeBtn[hidden]) #onlineBtn{display:none}
+#onlineBtn{margin-inline-start:auto}

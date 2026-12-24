@@ -22,7 +22,8 @@ function rid(n=10){const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=c
 function load(){try{return JSON.parse(localStorage.getItem(LSK))||null}catch(e){return null}}
 function save(m){try{localStorage.setItem(LSK,JSON.stringify(m))}catch(e){}}
 let ME=load();
-if(!ME||!ME.id){ME={id:"g_"+rid(),name:"",avatar:"mahdoum",uid:null};save(ME)}
+if(!ME||!ME.id){ME={id:"g_"+rid(),name:"",avatar:"mahdoum",g:"m",uid:null};save(ME)}
+if(!ME.g)ME.g="m";
 function me(){return {...ME}}
 function setMe(patch){ME={...ME,...patch};save(ME);return me()}
 
@@ -123,7 +124,7 @@ class Room{
     });
     this.ch.on("presence",{event:"sync"},()=>{
       const st=this.ch.presenceState();const list=[];
-      for(const k in st){const p=st[k][st[k].length-1];if(p)list.push({id:k,name:p.name,avatar:p.avatar,host:!!p.host,at:p.at||0,acct:!!p.acct})}
+      for(const k in st){const p=st[k][st[k].length-1];if(p)list.push({id:k,name:p.name,avatar:p.avatar,g:p.g||"m",host:!!p.host,at:p.at||0,acct:!!p.acct})}
       list.sort((a,b)=>(b.host-a.host)||(a.at-b.at));
       const before=new Set(this.players.map(p=>p.id));
       this.players=list;
@@ -141,7 +142,7 @@ class Room{
       this.ch.subscribe(async s=>{
         if(s==="SUBSCRIBED"&&!done){
           done=true;clearTimeout(to);this.joined=true;
-          await this.ch.track({name:this.me.name,avatar:this.me.avatar,host:this.host,at:Date.now(),acct:!!this.me.uid});
+          await this.ch.track({name:this.me.name,avatar:this.me.avatar,g:this.me.g||"m",host:this.host,at:Date.now(),acct:!!this.me.uid});
           res(this);
         }else if((s==="CHANNEL_ERROR"||s==="TIMED_OUT")&&!done){done=true;clearTimeout(to);rej(new Error("ما قدرنا نوصل للغرفة، تأكد من الإنترنت"))}
       });
