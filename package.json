@@ -1,6 +1,6 @@
 {
   "name": "tasalla-go",
-  "version": "3.4.0",
+  "version": "3.9.0",
   "private": true,
   "description": "تسلّى غو: ألعاب سهرات وحكي للشلة والثنائي والفرق والمافيا",
   "scripts": {
@@ -13,7 +13,9 @@
     "@capacitor/android": "6.2.1",
     "@capacitor/app": "6.0.3",
     "@capacitor/core": "6.2.1",
-    "@capacitor/splash-screen": "6.0.4"
+    "@capacitor/splash-screen": "6.0.4",
+    "@capacitor/share": "6.0.4",
+    "@capacitor/filesystem": "6.0.4"
   },
   "devDependencies": {
     "@capacitor/assets": "3.0.5",

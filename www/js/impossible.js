@@ -77,12 +77,16 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const app=document.getElementById("app");const $=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)];
 let F=ld("imp_file",{p:[{n:"",g:"m"},{n:"",g:"f"}],rel:"",fights:[],jealous:"",annoy:["",""],inl:"",ex:"",last:"",promise:"",limits:[]});
 let G=null;
+const COUPLE=ld("tg_couple_v1",null);
+if(COUPLE){const same=F.p.map(x=>x.n).join("|")===COUPLE.p.map(x=>x.n).join("|");F.p=COUPLE.p.map(x=>({n:x.n,g:x.g}));if(!same){Object.assign(F,{rel:"",fights:[],jealous:"",annoy:["",""],inl:"",ex:"",last:"",promise:""})}sv("imp_file",F)}
+const T=window.TG||null;
+function pushHist(e){if(!COUPLE)return;const k=COUPLE.p.map(x=>x.n).sort().join("|"),h=ld("tg_couple_hist",{});(h[k]=h[k]||[]).push(Object.assign({t:Date.now()},e));h[k]=h[k].slice(-30);sv("tg_couple_hist",h)}
 
 let AC=null;function tone(f,d=.15,t="sine",v=.2,w=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const s=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
 const SFX={tick:()=>tone(660,.12,"triangle",.22),go:()=>{tone(880,.12,"square",.16);tone(1320,.22,"triangle",.18,.08)},yes:()=>[660,880,1175].forEach((f,i)=>tone(f,.16,"triangle",.2,i*.08)),no:()=>{tone(220,.25,"sawtooth",.14);tone(150,.4,"sawtooth",.14,.18)},up:()=>[392,523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.17,i*.1))};
 
 const sig=()=>``;
-const head=(extra="")=>`<div class="top"><div class="brand">${IN_APP?`<a class="ib" href="index.html" aria-label="الرئيسية">⌂</a>`:""}<i>🔥</i> مستحيل تكملوا للآخر</div>${extra}</div>`;
+const head=(extra="")=>`<div class="top"><div class="brand">${IN_APP?`<a class="ib" href="${COUPLE?"couple.html":"index.html"}" aria-label="الرئيسية">⌂</a>`:""}<i>🔥</i> مستحيل تكملوا للآخر</div>${extra}</div>`;
 
 /* ---------- 1. الأسماء ---------- */
 function screenNames(){
@@ -120,7 +124,7 @@ function screenFile(){
   const keep=()=>{F.annoy=[$("#an0").value.trim(),$("#an1").value.trim()];F.last=$("#last").value.trim();F.promise=$("#prom").value.trim();sv("imp_file",F)};
   $$("[data-k]").forEach(b=>b.onclick=()=>{keep();const k=b.dataset.k,v=b.dataset.v;
     if(b.dataset.m==="1"){F[k]=F[k].includes(v)?F[k].filter(x=>x!==v):[...F[k],v]}else F[k]=F[k]===v?"":v;sv("imp_file",F);const y=scrollY;screenFile();scrollTo(0,y)});
-  $("#back").onclick=()=>{keep();screenNames()};
+  $("#back").onclick=()=>{keep();if(COUPLE&&IN_APP){location.href="couple.html"}else screenNames()};
   $("#go").onclick=()=>{keep();start()};
 }
 
@@ -185,7 +189,7 @@ function hud(){
   <div class="ladder">${G.plan.map((x,k)=>`<i class="${k<G.k?"on":k===G.k?"cur":""}"></i>`).join("")}</div>`;
 }
 function render(){
-  if(!G)return screenNames();
+  if(!G)return COUPLE?screenFile():screenNames();
   const it=G.plan[G.k];if(it)setLv(it.lv);
   if(G.phase==="lvl")return levelIntro();
   if(G.phase==="q")return question();
@@ -193,7 +197,7 @@ function render(){
   if(G.phase==="end")return end();
 }
 function levelIntro(){
-  const l=G.plan[G.k].lv;SFX.up();
+  const l=G.plan[G.k].lv;SFX.up();if(T)T.say(`المستوى ${l}: ${LV[l-1].n}`,{fx:l>=4?"gong":null});
   app.innerHTML=`${hud()}<div class="levelup"><span class="mut">المستوى</span><div class="n">${l}</div><h1>${LV[l-1].n}</h1><p class="mut" style="margin:0">${LV[l-1].t}</p>
     ${l>=4?`<p style="margin:0">معكم <b>${G.hearts}</b> ${G.hearts===1?"قلب":"قلوب"} و<b>${G.jokers}</b> جوكر. فكّروا منيح.</p>`:""}</div>
     <button class="btn go" id="go">${l===1?"يلّا":"كمّلوا إذا قدّها"}</button>${l>=3?`<button class="btn ghost" id="out">🏳️ انسحبوا هون</button>`:""}`;
@@ -217,7 +221,7 @@ function question(){
     <div class="acts">${acts}</div>`;
   const ok=$("#ok"),no=$("#no"),jk=$("#jk"),cnt=$("#cnt");
   if(ok)ok.onclick=()=>{G.done++;SFX.yes();react(rnd(["شجاع{s:|ة}! 💪","كمّلوا! 😂","هيك الكلام! 🔥","ما في أجرأ 👏"]).replace(/\{s:\|ة\}/,S.g==="f"?"ة":""),"var(--ok)",next)};
-  if(no)no.onclick=()=>{G.hearts--;G.refused++;SFX.no();react(`💔 راح قلب`,"var(--hot)",()=>{if(G.hearts<=0)finish("dead");else next()})};
+  if(no)no.onclick=()=>{G.hearts--;G.refused++;SFX.no();if(T)T.sfx("heart");react(`💔 راح قلب`,"var(--hot)",()=>{if(G.hearts<=0)finish("dead");else next()})};
   if(jk)jk.onclick=()=>{G.jokers--;react("🃏 جوكر!","var(--gold)",next)};
   if(cnt)cnt.onclick=()=>{G.phase="count";render()};
   $("#quit").onclick=()=>finish("quit");
@@ -254,6 +258,8 @@ function finish(how){
   G.how=how;G.phase="end";
   const best=ld("imp_best",0),reached=G.plan[Math.min(G.k,G.plan.length-1)].lv;
   G.reached=how==="win"?6:reached;if(G.reached>best)sv("imp_best",G.reached);G.best=best;
+  pushHist({g:"imp",done:G.done,refused:G.refused,reached:G.reached});
+  if(T)T.say(how==="win"?"أسطورة! كمّلتوا للآخر":`وقفتوا عند المستوى ${Math.min(5,G.reached)}`,{fx:how==="win"?"win":"boom"});
   render();
 }
 function end(){
@@ -270,5 +276,11 @@ function end(){
   $("#again").onclick=()=>start();
   $("#file").onclick=()=>{G=null;screenFile()};
 }
+if(T)T.rules("impossible",[
+ {i:"🔍",t:"ملف العلاقة",d:"بأول اللعبة بتعبّوا نقاط الضعف بس: الخناقات، الغيرة، الأهل، العادات اللي بتجنّن. منه بتنبني الأسئلة.",c:"#FF8FA8"},
+ {i:"🔥",t:"5 مستويات",d:"من «تسخين» لـ«مستحيل». كل مستوى أحرج من اللي قبله، وكلو قدام الشلة.",c:"#FF4D4D"},
+ {i:"❤️",t:"3 قلوب و2 جوكر",d:"كل «ما بدّي» بيكلّفكم قلب. الجوكر بيتخطّى بلا خسارة. خلصت القلوب؟ خلصت اللعبة.",c:"#E0213A"},
+ {i:"🏆",t:"بتقدروا تكملوا للآخر؟",d:"لوين وصلتوا وقدّيش جاوبتوا، هاد هو مقياس صراحتكم بصفحة الثنائي.",c:"#FFC24A"}
+],{title:"مستحيل تكملوا للآخر"});
 render();
 }

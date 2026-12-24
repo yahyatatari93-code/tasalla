@@ -172,3 +172,17 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15;text-wrap:balance}
 .stats>div{display:grid;grid-template-columns:1fr 3em 3em 3.6em;gap:6px;padding:6px 10px;border-radius:10px;background:var(--s2);font-variant-numeric:tabular-nums}
 .stats>div span:not(:first-child){text-align:center}
 .stats .sh{background:transparent;color:var(--mut);font-size:.75rem;font-weight:700}
+
+.avbig .tg-av{border-radius:32px;box-shadow:0 20px 50px -20px #000;animation:breath 2.4s ease-in-out infinite}
+.avmid{display:flex;justify-content:center}
+.order li .tg-av{border-radius:10px}
+.pick{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pick .tg-av{border-radius:12px}
+.event .tg-av{border-radius:14px}
+.mini .tg-av{border-radius:10px}
+
+.brand{white-space:nowrap;font-size:1.02rem}
+
+/* v3.8: أدوار جديدة */
+.rtog.na{opacity:.4}
+.lnk{background:none;border:0;color:var(--gold);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:4px 6px}

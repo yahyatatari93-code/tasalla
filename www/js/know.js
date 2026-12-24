@@ -45,6 +45,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const app=document.getElementById("app");const $=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)];
 let set=ld("know_set",{p:[{n:"",g:"m"},{n:"",g:"f"}],len:15});
+const COUPLE=ld("tg_couple_v1",null);if(COUPLE)set.p=COUPLE.p.map(x=>({n:x.n,g:x.g}));
+const HOME=IN_APP?"couple.html":null;
+function pushHist(e){if(!COUPLE)return;const k=COUPLE.p.map(x=>x.n).sort().join("|"),h=ld("tg_couple_hist",{});(h[k]=h[k]||[]).push(Object.assign({t:Date.now()},e));h[k]=h[k].slice(-30);sv("tg_couple_hist",h)}
+const T=window.TG||null;
 let G=null;
 
 /* صوت */
@@ -79,7 +83,7 @@ const sig=()=>``;
 
 function setup(){
   const C=["var(--a)","var(--b)"];
-  app.innerHTML=`${IN_APP?`<div class="top"><a class="ib" href="index.html" aria-label="الرئيسية" style="display:inline-grid;place-items:center;text-decoration:none">⌂</a></div>`:""}<section class="hero"><span class="mut small">❤️ تسلّى غو · الثنائي</span><h1>مين <em>بيعرفني</em> أكتر؟</h1>
+  app.innerHTML=`${IN_APP?`<div class="top"><a class="ib" href="${HOME}" aria-label="الرئيسية" style="display:inline-grid;place-items:center;text-decoration:none">⌂</a></div>`:""}<section class="hero"><span class="mut small">❤️ تسلّى غو · الثنائي</span><h1>مين <em>بيعرفني</em> أكتر؟</h1>
     <p>الموبايل بالنص، وما بيتنقّل أبداً. الموبايل بيعدّ «٣، ٢، ١»، والاتنين بيجاوبوا بنفس اللحظة بالأصابع أو بالإشارة أو بالصوت.</p></section>
   <div class="card"><h3>مين الثنائي؟</h3><div class="pl">${set.p.map((x,i)=>`<label class="pi" style="--c:${C[i]}"><span class="dot"></span><input id="n${i}" value="${esc(x.n)}" placeholder="${i?"الاسم التاني":"الاسم الأول"}" maxlength="14" aria-label="الاسم ${i+1}">
     <span class="gsel">${[["m","هو"],["f","هي"]].map(([g,l])=>`<button data-g="${i}${g}" class="${x.g===g?"on":""}">${l}</button>`).join("")}</span></label>`).join("")}</div></div>
@@ -120,6 +124,7 @@ function countdown(){
   const q=G.qs[G.i];
   const verb=q.k==="f"?"ارفعوا!":q.k==="p"?"أشّروا!":"قولوا!";
   let n=3;
+  if(T)T.sfx("suspense");
   const draw=()=>{app.innerHTML=`${hud()}<div class="count">${n>0?`<div class="big" key="${n}">${["","١","٢","٣"][n]}</div><p>${q.k==="f"?"جهّزوا أصابعكم تحت الطاولة…":q.k==="p"?"جهّزوا إيديكم…":"جهّزوا الجواب…"}</p>`:`<div class="big now">${verb}</div>`}</div>`;$("#quit").onclick=()=>{clearInterval(h);G.phase="end";render()}};
   draw();SFX.tick();
   const h=setInterval(()=>{n--;if(n>0){draw();SFX.tick()}else{clearInterval(h);draw();SFX.go();setTimeout(()=>{G.phase="judge";render()},1100)}},850);
@@ -142,6 +147,8 @@ function judge(){
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function end(){
   const done=Math.max(1,G.i),pct=Math.round(G.match/done*100);
+  if(!G.saved&&G.i>0){G.saved=true;pushHist({g:"know",pct})}
+  if(T&&!G.said){G.said=true;T.say(`نسبة توافقكم ${pct} بالمية`,{fx:"reveal"})}
   const t=pct>=90?["توأم روح 💞","بتعرفوا بعض أكتر من حالكم."]:pct>=70?["حافظين بعض صمّ 🧠","قليل في ثنائي متلكم."]:pct>=50?["منيح… بس في شغل 💪","نص الطريق، كمّلوا."]:pct>=30?["لسّا عم تتعرّفوا 😅","بدكم سهرات أكتر."]:["مين إنتو؟ 🤨","كأنكم أول مرة بتشوفوا بعض."];
   const [A,B]=G.p;
   const kA=G.asked[1]?Math.round(G.know[0]/G.asked[1]*100):null,kB=G.asked[0]?Math.round(G.know[1]/G.asked[0]*100):null;
@@ -158,5 +165,10 @@ function end(){
   $("#again").onclick=()=>{G={...G,qs:build(set.len),i:0,score:0,match:0,streak:0,best:0,know:[0,0],asked:[0,0],phase:"q"};render()};
   $("#home").onclick=()=>{G=null;render()};
 }
+if(T)T.rules("know",[
+ {i:"📱",t:"الموبايل بالنص",d:"ما بيتنقّل أبداً. بيطلع السؤال، وبتكبسوا «جاهزين؟».",c:"#FF6B8B"},
+ {i:"✋",t:"٣، ٢، ١ وجاوبوا سوا",d:"بالأصابع (1 لـ4)، أو بالإشارة على مين، أو بالصوت. الاتنين بنفس اللحظة.",c:"#FFC24A"},
+ {i:"✓",t:"تطابقتوا؟",d:"كبسة وحدة. بالآخر بتطلع نسبة توافقكم، وبتنحفظ بصفحة الثنائي.",c:"#9F91F6"}
+],{title:"مين بيعرفني أكتر؟"});
 render();
 }

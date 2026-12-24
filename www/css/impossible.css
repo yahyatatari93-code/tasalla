@@ -89,4 +89,8 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15;text-wrap:balance}
 .res .names{font-family:var(--disp);font-weight:800;font-size:1.25rem}.res .names i{font-style:normal;color:var(--hot)}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 .stat div{background:var(--s2);border-radius:14px;padding:10px;font-size:.8rem}.stat b{display:block;font-family:var(--disp);font-size:1.3rem}
+.sig{display:flex;flex-direction:column;align-items:center;gap:1px;padding-top:14px;margin-top:4px;border-top:1px solid var(--line);color:var(--mut);font-size:.78rem;text-align:center;width:100%}
+.sig b{font-family:var(--disp);font-weight:800;font-size:1.25rem;background:linear-gradient(100deg,var(--gold),#fff 55%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sig em{font-style:normal;letter-spacing:.18em;font-size:.72rem;font-weight:700;color:var(--ink);opacity:.75}
+.sig small{font-size:.68rem;opacity:.75}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
