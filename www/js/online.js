@@ -19,11 +19,15 @@ let V=null;             // سرّي أنا (دوري/كلمتي)
 let H=null;             // حالة المضيف (بس عند المضيف)
 let peek=false, myVote=null, tick=null, savedRound=0, err="";
 const GAMES=[
-  {k:"spy",e:"🕵️",n:"برّا السالفة",d:"كل واحد بيشوف الكلمة على موبايلو، والتصويت سري",min:3,ready:true},
-  {k:"who",e:"👉",n:"مين فينا",d:"تصويت سري من الموبايلات",ready:false},
-  {k:"mafia",e:"🌙",n:"مافيا الحارة",d:"الأدوار والتصويت من الموبايلات",ready:false},
-  {k:"maydan",e:"👑",n:"الميدان",d:"زر جرس لكل فريق",ready:false}
+  {k:"spy",e:"🕵️",n:"برّا السالفة",d:"كل واحد بيشوف الكلمة على موبايلو، والتصويت سري",min:3,max:20,ready:true,grp:"الشلة"},
+  {k:"who",e:"👉",n:"مين فينا",d:"كل واحد بيصوّت بالسر، وبتنكشف النتيجة سوا",min:3,max:20,ready:true,grp:"الشلة"},
+  {k:"know",e:"🧠",n:"مين بيعرفني أكتر؟",d:"لشخصين: كل واحد بيجاوب على موبايلو وبتنكشف الأجوبة سوا",min:2,max:2,ready:true,grp:"الثنائي"},
+  {k:"truth",e:"🪜",n:"سلّم الحقيقة",d:"لشخصين: درجة ورا درجة، جاوب أو سلّم",min:2,max:2,ready:true,grp:"الثنائي"},
+  {k:"mafia",e:"🌙",n:"مافيا الحارة",d:"الأدوار والتصويت من الموبايلات",ready:false,grp:"الشلة"},
+  {k:"maydan",e:"👑",n:"الميدان",d:"زر جرس لكل فريق",ready:false,grp:"الشلة"},
+  {k:"imp",e:"🔥",n:"مستحيل تكملوا للآخر",d:"الثنائي قدام الشلة",ready:false,grp:"الثنائي"}
 ];
+const WANT=new URLSearchParams(location.search).get("g");
 window.__tgPlaying=()=>!!room&&P&&P.phase&&P.phase!=="lobby";
 
 function toast(t){const d=document.createElement("div");d.className="o-toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
@@ -46,11 +50,13 @@ function nameBlock(){
   const m=me();
   return `<label class="o-k" for="nm">اسمك بالسهرة</label>
   <input class="o-in" id="nm" maxlength="20" autocomplete="nickname" placeholder="مثلاً: أبو صطيف" value="${esc(m.name)}">
+  <div class="o-tabs" role="group" aria-label="شب أو صبية"><button type="button" data-gn="m" aria-selected="${m.g!=="f"}">🙋‍♂️ شب</button><button type="button" data-gn="f" aria-selected="${m.g==="f"}">🙋‍♀️ صبية</button></div>
   <p class="o-k">اختار شخصيتك</p>
   <div class="o-avs">${AVS.map(k=>`<button class="o-av" type="button" data-av="${k}" aria-pressed="${k===m.avatar}" aria-label="${esc(TG.AV[k].n)}">${av(k,56)}</button>`).join("")}</div>`;
 }
 function bindName(){
   const nm=$("#nm");if(nm)nm.oninput=()=>TGO.setMe({name:nm.value.trim()});
+  document.querySelectorAll("[data-gn]").forEach(b=>b.onclick=()=>{TGO.setMe({g:b.dataset.gn});sfx("tap");document.querySelectorAll("[data-gn]").forEach(x=>x.setAttribute("aria-selected",x===b))});
   document.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{TGO.setMe({avatar:b.dataset.av});sfx("tap");
     document.querySelectorAll("[data-av]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 }
@@ -69,7 +75,7 @@ function renderHome(){
   </section>`;
   bindName();
   $("#create").onclick=async()=>{if(needName())return;err="";busy("#create","عم نفتح الغرفة…");
-    try{room=await TGO.createRoom();wire();H=newHost();P=pubOf();view="room";TGO.setRoomStatus(room.code,"lobby");sfx("good");render()}
+    try{room=await TGO.createRoom();wire();H=newHost();if(WANT&&GAMES.some(g=>g.k===WANT&&g.ready))H.game=WANT;P=pubOf();view="room";TGO.setRoomStatus(room.code,"lobby");sfx("good");render()}
     catch(e){err=e.message;render()}};
   $("#toJoin").onclick=()=>{if(needName())return;err="";view="join";render()};
   const a=$("#toAcct");if(a)a.onclick=()=>{view="account";render()};
@@ -164,10 +170,11 @@ function wire(){
   let lastPub="";
   room.on("pub",d=>{const js=JSON.stringify(d);if(js===lastPub)return;lastPub=js;const old=P&&P.phase,oldR=P&&P.round;P=d;
     if(P.round!==oldR){myVote=null;peek=false}
-    if(old!==P.phase){sfx(P.phase==="result"?"reveal":P.phase==="vote"?"gong":"whoosh");if(P.phase==="result")saveMine()}
-    if(view==="room")render()});
+    if(old!==P.phase){sfx(P.phase==="result"||P.phase==="end"?"reveal":P.phase==="vote"?"gong":"whoosh");if(P.phase==="result")saveMine();if(P.phase==="end")saveEnd()}
+    xSound(P);if(view==="room")render()});
   room.on("priv",d=>{V=d;if(view==="room")render()});
   room.on("kick",()=>{toast("المضيف سكّر السهرة");leaveRoom(true)});
+  if(room.host)room.on("act:x",(d,f)=>xAct(d,f));
   if(room.host){
     room.on("act:hello",(d,f)=>{push(true);privTo(f)});
     room.on("act:seen",(d,f)=>{if(H.phase!=="reveal")return;H.seen[f]=1;push()});
@@ -196,6 +203,9 @@ function renderRoom(){
     <button class="o-btn ghost" id="lv" type="button">اطلع من السهرة</button>`;$("#lv").onclick=()=>leaveRoom();return}
   if(ph==="lobby")return renderLobby();
   if(P.game==="spy")return renderSpy();
+  if(P.game==="who")return renderWho();
+  if(P.game==="know")return renderKnow();
+  if(P.game==="truth")return renderTruth();
 }
 
 function renderLobby(){
@@ -209,15 +219,15 @@ function renderLobby(){
   </section>
   ${P.totals&&Object.keys(P.totals).length?scoreTable():""}
   <section class="o-card"><p class="o-k">اللي بالسهرة</p>${playersHTML()}</section>
-  <section class="o-card">${host?`<p class="o-k">شو بدكن تلعبو؟</p><div class="o-games">${GAMES.map(x=>`<button class="o-game" type="button" data-g="${x.k}" aria-pressed="${H.game===x.k}" ${x.ready?"":"disabled"}><span class="ge">${x.e}</span><span><b>${x.n}</b><small>${x.d}</small></span>${x.ready?"":'<span class="o-soon">قريباً</span>'}</button>`).join("")}</div>
-    <button class="o-btn" id="start" type="button" ${n<g.min?"disabled":""}>${n<g.min?`لازم ${g.min} لاعبين على الأقل`:"🚀 يلا نبلّش"}</button>`
+  <section class="o-card">${host?`<p class="o-k">شو بدكن تلعبو؟</p>${["الشلة","الثنائي"].map(grp=>`<p class="o-k">${grp}</p><div class="o-games">${GAMES.filter(x=>x.grp===grp).map(x=>`<button class="o-game" type="button" data-g="${x.k}" aria-pressed="${H.game===x.k}" ${x.ready?"":"disabled"}><span class="ge">${x.e}</span><span><b>${x.n}</b><small>${x.d}</small></span>${x.ready?"":'<span class="o-soon">قريباً</span>'}</button>`).join("")}</div>`).join("")}
+    <button class="o-btn" id="start" type="button" ${n<g.min||n>g.max?"disabled":""}>${n<g.min?(g.min===2?"ناطرين الشخص التاني يدخل…":`لازم ${g.min} لاعبين على الأقل`):n>g.max?`هاللعبة لـ ${g.max} بس (هلّق ${n})`:"🚀 يلا نبلّش"}</button>`
     :`<p class="o-wait">ناطرين المضيف يبلّش ${dots()}</p><p class="o-note">اللعبة: <b>${esc(g.n)}</b></p>`}
     <button class="o-btn ghost" id="lv" type="button">${host?"سكّر السهرة":"اطلع من السهرة"}</button></section>`;
   if(host){
     $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(link);toast("انسخ الرابط ✓")}catch(e){toast(link)}};
     const sh=$("#sh");if(sh)sh.onclick=()=>navigator.share({title:"تسلّى غو",text:`تعا العب معنا! كود السهرة: ${code}`,url:link}).catch(()=>{});
     document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{H.game=b.dataset.g;push();render()});
-    $("#start").onclick=()=>{if(H.game==="spy")spyDeal()};
+    $("#start").onclick=()=>{({spy:spyDeal,who:whoStart,know:knowStart,truth:truthStart})[H.game]()};
   }
   $("#lv").onclick=()=>host?TG.confirmExit(()=>leaveRoom()):leaveRoom();
 }
@@ -231,9 +241,9 @@ function scoreTable(){
 function newHost(){return {game:"spy",phase:"lobby",round:0,roster:[],names:{[me().id]:{n:me().name,a:me().avatar}},seen:{},votes:{},totals:{},delta:{},cat:"",word:"",spies:[],talkEnd:0,result:null,used:{}}}
 function pubOf(){
   return {game:H.game,phase:H.phase,round:H.round,roster:H.roster,names:H.names,cat:H.cat,seen:Object.keys(H.seen),
-    voted:Object.keys(H.votes),totals:H.totals,delta:H.phase==="result"?H.delta:{},talkEnd:H.talkEnd,result:H.result,spyN:H.spies.length};
+    voted:Object.keys(H.votes),totals:H.totals,delta:H.phase==="result"?H.delta:{},talkEnd:H.talkEnd,result:H.result,spyN:H.spies.length,x:H.x?pubX():null};
 }
-function push(silent){if(!room||!room.host)return;const old=P&&P.phase;P=pubOf();if(old!==P.phase){sfx(P.phase==="result"?"reveal":P.phase==="vote"?"gong":"whoosh");if(P.phase==="result")saveMine()}room.send("pub",P);if(!silent&&view==="room")render()}
+function push(silent){if(!room||!room.host)return;const old=P&&P.phase;P=pubOf();if(old!==P.phase){sfx(P.phase==="result"||P.phase==="end"?"reveal":P.phase==="vote"?"gong":"whoosh");if(P.phase==="result")saveMine();if(P.phase==="end")saveEnd()}xSound(P);room.send("pub",P);if(!silent&&view==="room")render()}
 function privTo(id){if(!H||!H.roster.includes(id)||H.phase==="lobby")return;
   const d=H.spies.includes(id)?{role:"spy",cat:H.cat,round:H.round}:{role:"civ",cat:H.cat,word:H.word,round:H.round};
   if(id===me().id){V=d}else room.sendTo(id,"priv",d)}
@@ -270,7 +280,7 @@ function tally(){
   H.delta=delta;H.result={out,caught,tie:top.length>1,counts:cnt,spies:H.spies,word:H.word,votes:H.votes};
   H.phase="result";push();render();
 }
-function backToLobby(){H.phase="lobby";H.roster=[];H.spies=[];H.result=null;V=null;push();TGO.setRoomStatus(room.code,"lobby");render()}
+function backToLobby(){H.phase="lobby";H.x=null;H.roster=[];H.spies=[];H.result=null;V=null;push();TGO.setRoomStatus(room.code,"lobby");render()}
 
 /* ================= برّا السالفة: الشاشات ================= */
 function renderSpy(){
@@ -349,6 +359,174 @@ function saveMine(){
   const id=me().id;if(!P.roster.includes(id))return;
   const r=P.result,amSpy=r.spies.includes(id),won=amSpy?!(r.caught&&r.out===id):r.caught;
   TGO.saveResult("spy",(P.delta||{})[id]||0,won,room&&room.code);
+}
+
+/* ================= ألعاب إضافية (مين فينا · مين بيعرفني · سلّم الحقيقة) ================= */
+const PTS=[0,1,2,3,5,7,10];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function pinfo(id){const p=room.players.find(x=>x.id===id);if(p)return {n:p.name,g:p.g||"m",a:p.avatar};const q=H&&H.names[id];return q?{n:q.n,g:q.g||"m",a:q.a}:{n:"لاعب",g:"m",a:"mahdoum"}}
+function gfill(t,X,Y){return String(t).replace(/\{X\}/g,X.n).replace(/\{Y\}/g,Y.n)
+  .replace(/\{s:([^|}]*)\|([^}]*)\}/g,(_,m,f)=>X.g==="f"?f:m).replace(/\{o:([^|}]*)\|([^}]*)\}/g,(_,m,f)=>Y.g==="f"?f:m)}
+function cqfill(t,S,O){return String(t).replace(/\{O\}/g,O.n).replace(/\{S\}/g,S.n).replace(/\{FIGHT\}/g,"المصاري")
+  .replace(/\{o:([^|}]*)\|([^}]*)\}/g,(_,m,f)=>O.g==="f"?f:m).replace(/\{([^|}:]*)\|([^}]*)\}/g,(_,m,f)=>S.g==="f"?f:m)}
+function pickFresh(arr,key,used){const f=arr.filter(x=>!used[key(x)]);const x=rnd(f.length?f:arr);used[key(x)]=1;return x}
+function beginGame(ids){
+  H.roster=ids;H.round++;H.phase="play";H.delta={};
+  for(const id of ids){H.totals[id]=H.totals[id]||0;const i=pinfo(id);H.names[id]={n:i.n,a:i.a,g:i.g}}
+  TGO.setRoomStatus(room.code,"playing",H.game);
+}
+function addPts(id,n){if(!n)return;H.totals[id]=(H.totals[id]||0)+n;H.delta[id]=(H.delta[id]||0)+n}
+function pubX(){const x=H.x;if(!x)return null;
+  if(H.game==="who")return {i:x.i,len:x.len,q:x.q,st:x.st,voted:Object.keys(x.votes),res:x.res};
+  if(H.game==="know")return {i:x.i,len:x.len,subj:x.subj,t:x.t,opts:x.opts,point:x.point,st:x.st,picked:Object.keys(x.picks),picks:x.st==="res"?x.picks:null,match:x.match,matches:x.matches};
+  if(H.game==="truth")return {turn:x.turn,total:x.total,lv:x.lv,ans:x.ans,q:x.q,st:x.st,res:x.res};
+  return null}
+function xAct(d,f){
+  if(!H||H.phase!=="play"||!H.x||!H.roster.includes(f))return;
+  const x=H.x;
+  if(d.k==="next"){if(x.st!=="res")return;if(H.game==="who"&&f!==me().id)return;xNext();return}
+  if(H.game==="who"&&d.k==="vote"&&x.st==="vote"&&H.roster.includes(d.id)){x.votes[f]=d.id;push();if(H.roster.filter(online).every(id=>x.votes[id]))whoReveal();return}
+  if(H.game==="know"&&d.k==="pick"&&x.st==="pick"){x.picks[f]=d.v;push();if(H.roster.every(id=>x.picks[id]!=null))knowReveal();return}
+  if(H.game==="truth"){
+    if(d.k==="ans"&&x.st==="q"&&f===x.ans){if(d.surr){x.res={ok:false,surr:true,pts:0};x.st="res"}else x.st="judge";push();return}
+    if(d.k==="judge"&&x.st==="judge"&&f!==x.ans){const pts=d.ok?PTS[x.lv]:0;addPts(x.ans,pts);x.res={ok:!!d.ok,pts};x.st="res";push();return}
+  }
+}
+function xNext(){const x=H.x;H.delta={};
+  if(H.game==="who"){if(x.i+1>=x.len)return endGame();x.i++;whoQ()}
+  else if(H.game==="know"){if(x.i+1>=x.len)return endGame();x.i++;knowQ()}
+  else if(H.game==="truth"){if(x.turn+1>=x.total)return endGame();x.turn++;truthQ()}
+  push();
+}
+function endGame(){H.phase="end";push();}
+let lastXs="";
+function xSound(P){const x=P&&P.x;if(!x)return;const k=(x.i!=null?x.i:x.turn)+":"+x.st;if(k===lastXs)return;lastXs=k;
+  if(x.st==="res")sfx(x.match===false||(x.res&&x.res.ok===false)?"bad":"good");else if(x.st==="judge")sfx("tick");else sfx("whoosh")}
+let savedEnd="";
+function saveEnd(){if(!P||!P.totals)return;const key=room&&room.code+":"+P.round;if(savedEnd===key)return;savedEnd=key;
+  const id=me().id;if(!P.roster.includes(id))return;const t=P.totals,best=Math.max(...P.roster.map(i=>t[i]||0));
+  TGO.saveResult(P.game,t[id]||0,(t[id]||0)===best&&best>0,room&&room.code)}
+
+/* --- مين فينا --- */
+function whoStart(){const ids=room.players.map(p=>p.id);if(ids.length<3)return;beginGame(ids);
+  H.x={len:Math.min(10,Math.max(6,ids.length*2)),i:0,used:H.wused||(H.wused={})};whoQ();push()}
+function whoQ(){const x=H.x;x.q=pickFresh(typeof WHO!=="undefined"?WHO:["مين فينا أكتر واحد بيتأخر؟"],q=>q,x.used);x.votes={};x.st="vote";x.res=null}
+function whoReveal(){const x=H.x,cnt={};for(const v of Object.values(x.votes))cnt[v]=(cnt[v]||0)+1;
+  const max=Math.max(...Object.values(cnt));const top=Object.keys(cnt).filter(k=>cnt[k]===max);
+  for(const [v,t] of Object.entries(x.votes))if(top.includes(t))addPts(v,1);
+  x.res={cnt,top};x.st="res";push()}
+function renderWho(){
+  if(P.phase==="end")return renderEnd();
+  const x=P.x,host=room.host;if(!x)return;
+  if(!P.roster.includes(me().id))return waitNext();
+  const head=`<section class="o-card o-hero"><p class="o-k">مين فينا · سؤال ${x.i+1} من ${x.len}</p><h1 class="o-h">${esc(x.q)}</h1></section>`;
+  if(x.st==="vote"){
+    const voted=x.voted.includes(me().id),k=x.voted.length,n=P.roster.length;
+    stage.innerHTML=head+`<section class="o-card"><p class="o-k">صوّت بالسر (فيك تصوّت لحالك 😅)</p>
+      <div class="o-votes">${P.roster.map(id=>`<button class="o-vote" type="button" data-v="${id}" aria-pressed="${myVote===id}" ${voted?"disabled":""}>${av(avOf(id),40)}<span>${esc(nameOf(id))}${id===me().id?" (أنا)":""}</span></button>`).join("")}</div>
+      ${voted?`<p class="o-wait">✓ صوّتت. ناطرين الباقيين (${k}/${n}) ${dots()}</p>`:`<button class="o-btn" id="cast" type="button" ${myVote?"":"disabled"}>ثبّت صوتي</button>`}
+      <div class="o-progress"><i style="width:${k/n*100}%"></i></div></section>
+      ${host?`<button class="o-btn ghost" id="force" type="button">اكشف هلّق (${k}/${n})</button>`:""}`;
+    document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{myVote=b.dataset.v;sfx("tap");document.querySelectorAll("[data-v]").forEach(z=>z.setAttribute("aria-pressed",z===b));$("#cast").disabled=false});
+    const c=$("#cast");if(c)c.onclick=()=>{room.act("x",{k:"vote",id:myVote});sfx("good")};
+    if(host)$("#force").onclick=()=>{if(Object.keys(H.x.votes).length)whoReveal();else toast("ما حدا صوّت لسّا")};
+    return;
+  }
+  myVote=null;
+  const cnt=x.res.cnt,ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),tot=Object.values(cnt).reduce((a,b)=>a+b,0);
+  stage.innerHTML=head+`<section class="o-card o-result"><div class="o-emo">👑</div><h2 class="o-h">${x.res.top.map(id=>esc(nameOf(id))).join(" و ")}</h2>
+    <p class="o-sub">${x.res.top.length>1?"تعادلو بالأصوات":"أخد أكتر أصوات"}. واللي صوّت معهن أخد نقطة.</p></section>
+    <section class="o-card"><div class="o-tbl">${ids.map(id=>`<div class="o-tr ${x.res.top.includes(id)?"first":""}">${av(avOf(id),34)}<span>${esc(nameOf(id))}</span><span class="o-note">${"●".repeat(cnt[id])}</span><b>${cnt[id]}</b></div>`).join("")}</div>
+    <p class="o-note">${tot} صوت · ما حدا بيعرف مين صوّت لمين 🤫</p></section>
+    ${scoreTable()}
+    ${host?`<button class="o-btn" id="nx" type="button">${x.i+1>=x.len?"🏁 النتيجة النهائية":"السؤال الجاي ←"}</button>`:`<p class="o-wait">ناطرين المضيف ${dots()}</p>`}`;
+  if(host)$("#nx").onclick=()=>room.act("x",{k:"next"});
+}
+
+/* --- مين بيعرفني أكتر --- */
+function knowStart(){const ids=room.players.map(p=>p.id);if(ids.length!==2)return;beginGame(ids);
+  H.x={len:10,i:0,matches:0,used:H.kused||(H.kused={})};knowQ();push()}
+function knowQ(){const x=H.x,[a,b]=H.roster;
+  x.subj=H.roster[x.i%2];const other=x.subj===a?b:a;x.picks={};x.st="pick";x.match=null;
+  const X=pinfo(x.subj),Y=pinfo(other);
+  if(x.i%4===3&&typeof POINT!=="undefined"){x.point=true;x.t=pickFresh(POINT,q=>q,x.used);x.opts=[a,b]}
+  else{x.point=false;const F=typeof FING!=="undefined"?FING:[["شو أكتر أكلة {s:بيحبها|بتحبها} {X}؟",["مشاوي","محاشي","بيتزا","كبة"]]];
+    const [t,o]=pickFresh(F,q=>q[0],x.used);x.t=gfill(t,X,Y);x.opts=o.map(z=>gfill(z,X,Y))}
+}
+function knowReveal(){const x=H.x,[a,b]=H.roster;x.match=String(x.picks[a])===String(x.picks[b]);
+  if(x.match){x.matches++;addPts(a,1);addPts(b,1)}x.st="res";push()}
+function optLabel(x,v){return x.point?nameOf(v):x.opts[v]}
+function renderKnow(){
+  if(P.phase==="end")return renderEnd();
+  const x=P.x;if(!x)return;if(!P.roster.includes(me().id))return waitNext();
+  const mine=x.subj===me().id,subjN=nameOf(x.subj);
+  const meter=`<div class="o-progress"><i style="width:${(x.i+(x.st==="res"?1:0))/x.len*100}%"></i></div><p class="o-note">التوافق لهلّق: ${x.matches} من ${x.i+(x.st==="res"?1:0)}</p>`;
+  if(x.st==="pick"){
+    const picked=x.picked.includes(me().id);
+    stage.innerHTML=`<section class="o-card o-hero"><p class="o-k">مين بيعرفني أكتر · ${x.i+1} من ${x.len}</p>
+      <p class="o-sub">${x.point?"جاوبو سوا: لازم تطلعو نفس الجواب!":mine?"🙋 السؤال عنك: جاوب بصراحة":`🤔 شو بتتوقع جواب ${esc(subjN)}؟`}</p>
+      <h1 class="o-h">${esc(x.t)}</h1></section>
+      <section class="o-card"><div class="o-votes">${x.opts.map((o,i)=>{const v=x.point?o:i;return `<button class="o-vote" type="button" data-k="${v}" aria-pressed="${String(myVote)===String(v)}" ${picked?"disabled":""}>${x.point?av(avOf(o),40):""}<span>${esc(x.point?nameOf(o):o)}</span></button>`}).join("")}</div>
+      ${picked?`<p class="o-wait">✓ جاوبت. ناطرين التاني ${dots()}</p>`:`<button class="o-btn" id="cast" type="button" ${myVote!=null?"":"disabled"}>ثبّت جوابي</button>`}${meter}</section>`;
+    document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{myVote=b.dataset.k;sfx("tap");document.querySelectorAll("[data-k]").forEach(z=>z.setAttribute("aria-pressed",z===b));$("#cast").disabled=false});
+    const c=$("#cast");if(c)c.onclick=()=>{room.act("x",{k:"pick",v:myVote});sfx("tap")};
+    return;
+  }
+  myVote=null;const [a,b]=P.roster;
+  stage.innerHTML=`<section class="o-card o-result o-hero"><div class="o-emo">${x.match?"💞":"😅"}</div><h1 class="o-h">${x.match?"نفس الجواب!":"مو نفس الجواب"}</h1><p class="o-sub">${esc(x.t)}</p></section>
+    <section class="o-card"><div class="o-tbl">${[a,b].map(id=>`<div class="o-tr ${x.match?"first":""}">${av(avOf(id),34)}<span>${esc(nameOf(id))}${id===x.subj&&!x.point?((P.names[id]||{}).g==="f"?" (عن حالها)":" (عن حالو)"):""}</span><b style="font-size:1rem">${esc(optLabel(x,x.picks[id]))}</b></div>`).join("")}</div>${meter}</section>
+    <button class="o-btn" id="nx" type="button">${x.i+1>=x.len?"🏁 النتيجة":"السؤال الجاي ←"}</button>`;
+  $("#nx").onclick=()=>room.act("x",{k:"next"});
+}
+
+/* --- سلّم الحقيقة --- */
+function truthStart(){const ids=room.players.map(p=>p.id);if(ids.length!==2)return;beginGame(ids);
+  H.x={turn:0,total:12,used:H.tused||(H.tused={})};truthQ();push()}
+function truthQ(){const x=H.x;x.ans=H.roster[x.turn%2];const other=H.roster.find(i=>i!==x.ans);x.lv=Math.min(6,1+Math.floor(x.turn/2));
+  const pool=(typeof CQ!=="undefined"?CQ:[[1,"","شو أكتر شي {بتحبه|بتحبيه} بـ{O}؟"]]).filter(q=>q[0]===x.lv&&q[1]===""&&!/\{(MET|OMOM|OFRIEND|OZ|OZT|OREL|S)\}/.test(q[2]));
+  const q=pickFresh(pool.length?pool:CQ,z=>z[2],x.used);x.q=cqfill(q[2],pinfo(x.ans),pinfo(other));x.st="q";x.res=null}
+function renderTruth(){
+  if(P.phase==="end")return renderEnd();
+  const x=P.x;if(!x)return;if(!P.roster.includes(me().id))return waitNext();
+  const mine=x.ans===me().id,ansN=nameOf(x.ans),LVN=["","☕ دفا","🙂 صراحة","🌶 حامي","🔥 نار","⚠️ خطر","😈 الحقيقة المرّة"];
+  const head=`<section class="o-card o-hero"><p class="o-k">سلّم الحقيقة · الدرجة ${x.lv} من 6 · ${LVN[x.lv]} · ${PTS[x.lv]} نقاط</p>
+    <p class="o-sub">${mine?"🎤 دورك تجاوب":`🎤 دور ${esc(ansN)} يجاوب`}</p><h1 class="o-h">${esc(x.q)}</h1></section>
+    <div class="o-progress"><i style="width:${(x.turn)/x.total*100}%"></i></div>`;
+  if(x.st==="q"){
+    stage.innerHTML=head+(mine?`<section class="o-card"><p class="o-note">جاوب بصوتك (أو بمكالمة إذا كل واحد بمكان)، وبعدين اكبس «جاوبت». إذا ما بدك، سلّم.</p>
+      <button class="o-btn" id="ok" type="button">✅ جاوبت</button><button class="o-btn alt" id="no" type="button">🏳️ بسلّم</button></section>`
+      :`<p class="o-wait">ناطرين ${esc(ansN)} يجاوب ${dots()}</p>`)+scoreTable();
+    if(mine){$("#ok").onclick=()=>room.act("x",{k:"ans"});$("#no").onclick=()=>room.act("x",{k:"ans",surr:true})}
+    return;
+  }
+  if(x.st==="judge"){
+    stage.innerHTML=head+(!mine?`<section class="o-card"><p class="o-k">إنت الحَكَم</p><h2 class="o-h" style="font-size:1.2rem">جواب ${esc(ansN)} كان مقنع؟</h2>
+      <div class="o-row"><button class="o-btn" id="y" type="button">👍 مقنع</button><button class="o-btn alt" id="n" type="button">👎 مو مقنع</button></div></section>`
+      :`<p class="o-wait">ناطرين حكم ${esc(nameOf(P.roster.find(i=>i!==me().id)))} ${dots()}</p>`)+scoreTable();
+    if(!mine){$("#y").onclick=()=>room.act("x",{k:"judge",ok:true});$("#n").onclick=()=>room.act("x",{k:"judge",ok:false})}
+    return;
+  }
+  const r=x.res;
+  stage.innerHTML=head+`<section class="o-card o-result"><div class="o-emo">${r.surr?"🏳️":r.ok?"✅":"❌"}</div><h2 class="o-h">${r.surr?`${esc(ansN)} سلّم`:r.ok?`+${r.pts} لـ ${esc(ansN)}`:"الجواب ما أقنع"}</h2></section>
+    ${scoreTable()}<button class="o-btn" id="nx" type="button">${x.turn+1>=x.total?"🏁 النتيجة":"الدور الجاي ←"}</button>`;
+  $("#nx").onclick=()=>room.act("x",{k:"next"});
+}
+
+/* --- مشترك --- */
+function waitNext(){stage.innerHTML=`<section class="o-card o-hero"><div class="o-emo">⏳</div><h1 class="o-h">اللعبة شغّالة</h1><p class="o-sub">بتدخل معهن باللعبة الجاية.</p><p class="o-wait">${dots()}</p></section>`}
+function renderEnd(){
+  const t=P.totals,ids=P.roster.slice().sort((a,b)=>(t[b]||0)-(t[a]||0)),best=t[ids[0]]||0,host=room.host;
+  const win=ids.filter(i=>(t[i]||0)===best);
+  let extra="";
+  if(P.game==="know"&&P.x){const pct=Math.round(P.x.matches/P.x.len*100);
+    extra=`<p class="o-h" style="font-size:2.4rem">${pct}%</p><p class="o-sub">${pct>=80?"بتعرفو بعض متل كف الإيد 💞":pct>=50?"منيح! بس لسّا في أشيا لازم تعرفوها 🧐":"لازم تقعدو مع بعض أكتر 😅"}</p>`}
+  stage.innerHTML=`<section class="o-card o-result o-hero"><div class="o-emo">🏆</div>
+    <h1 class="o-h">${P.game==="know"?"نسبة التوافق":win.length>1?"تعادل!":`${esc(nameOf(win[0]))} ربح!`}</h1>${extra}</section>
+    ${scoreTable()}
+    ${host?`<button class="o-btn" id="again" type="button">🔁 العبوها كمان</button><button class="o-btn alt" id="lobby" type="button">رجوع للغرفة (اختاروا لعبة تانية)</button>`:`<p class="o-wait">ناطرين المضيف ${dots()}</p>`}
+    ${me().uid?"":`<p class="o-note" style="text-align:center">بدك تنحفظ نقاطك؟ <button class="o-link" id="toAcct" type="button">اعمل حساب</button></p>`}`;
+  if(host){$("#again").onclick=()=>{H.totals={};({who:whoStart,know:knowStart,truth:truthStart})[H.game]()};$("#lobby").onclick=backToLobby}
+  const a=$("#toAcct");if(a)a.onclick=()=>{view="account";render()};
 }
 
 /* ================= بداية ================= */
