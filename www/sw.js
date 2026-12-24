@@ -1,5 +1,5 @@
 // تسلّى غو — offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = "tasalla-go-v3.9.0";
+const VERSION = "tasalla-go-v3.9.1";
 const FILES = [
   "./",
   "./index.html",

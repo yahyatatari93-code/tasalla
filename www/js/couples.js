@@ -27,6 +27,7 @@ let SEEN={};try{SEEN=JSON.parse(localStorage.getItem("tg_seen_couples2")||"{}")|
 const saveSeen=()=>{try{localStorage.setItem("tg_seen_couples2",JSON.stringify(SEEN))}catch(e){}};
 
 let G=null;
+window.__tgPlaying=()=>!!G&&G.done.some(x=>x===null);
 const flags=()=>(P.st==="married"?"M":"E")+(P.dur==="new"?"N":"")+(P.dur==="long"?"J":"")+(P.kids?"K":"")+(P.live==="family"?"L":"");
 function fmt(t,s,o){
   const rel=o.g==="m"?(P.st==="married"?"زوج":"خطيب"):(P.st==="married"?"زوجة":"خطيبة");

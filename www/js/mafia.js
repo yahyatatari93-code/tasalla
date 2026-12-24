@@ -52,6 +52,7 @@ const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const SETUP_DEF={names:[],mafia:null,silencer:true,reserve:true,roles:{sheikh:true,nurse:true,detective:true,avenger:true,hunter:true,jester:false},revealDead:true,voice:true,music:true,lastWords:true,talk:60,minTurn:5};
 let setup=(()=>{const x=ld(KS,{});const o=Object.assign({},SETUP_DEF,x);o.roles=Object.assign({},SETUP_DEF.roles,x.roles||{});return o})();
 let G=ld(KEY,null);
+window.__tgPlaying=()=>!!G&&!["setup","over"].includes(G.phase);
 let ui={};
 const app=document.getElementById("app");
 const $=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)];

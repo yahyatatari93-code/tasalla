@@ -1,6 +1,6 @@
 // زر الرجوع بالأندرويد (بيشتغل بس جوّا التطبيق المثبّت، وما بيعمل شي بالمتصفح)
 // - بالشاشة الرئيسية: بيطلع من التطبيق.
-// - بنص لعبة: لازم تكبس رجوع مرتين ورا بعض، حتى ما تضيع اللعبة بالغلط.
+// - بنص لعبة: بتطلع رسالة «بدّك تطلع من اللعبة؟» قبل الخروج، حتى ما تضيع اللعبة بالغلط.
 // - غير هيك: بيرجع للشاشة الرئيسية.
 (function(){
   var C=window.Capacitor;
@@ -17,6 +17,8 @@
   App.addListener("backButton",function(){
     var page=location.pathname.split("/").pop()||"index.html";
     if(page==="index.html"||page===""){App.exitApp();return}
+    /* إذا في لعب شغّال: رسالة تأكيد قبل الخروج */
+    if(window.TG&&TG.isPlaying&&TG.isPlaying()){TG.confirmExit(function(){location.href="index.html"});return}
     var home=document.getElementById("homeBtn");
     var playing=home&&home.hidden;
     if(playing&&Date.now()-armed>2000){armed=Date.now();toast("اكبس رجوع كمان مرة لتطلع من اللعبة");return}

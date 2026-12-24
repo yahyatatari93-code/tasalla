@@ -267,5 +267,40 @@ const css=`
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 
-window.TG={avatar,AV,AV_KEYS,crew,crewPicker,editPlayer,keepAwake,sfx,say,hasArabicVoice,sound,soundToggle,rules,esc};
+/* ---------- حماية الخروج: ما تضيع اللعبة بالغلط ----------
+   كل لعبة بتحط window.__tgPlaying = () => true وقت يكون في لعب شغّال */
+function isPlaying(){try{return !!(window.__tgPlaying&&window.__tgPlaying())}catch(e){return false}}
+let exitOpen=null;
+function confirmExit(go){
+  if(exitOpen){exitOpen.remove();exitOpen=null;return}
+  const m=document.createElement("div");m.className="tg-exit";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+  m.innerHTML=`<div class="tg-exitbox"><div class="tg-exiti">🚪</div><h3>بدّك تطلع من اللعبة؟</h3><p>اللعبة لسّا شغّالة. إذا طلعت هلّق ممكن تضيع الجولة اللي عم تلعبوها.</p>
+    <button class="tg-exitno" type="button">لا، خلّينا نكمّل</button><button class="tg-exityes" type="button">إيه، اطلع</button></div>`;
+  document.body.appendChild(m);exitOpen=m;try{sfx("tap")}catch(e){}
+  const close=()=>{m.remove();exitOpen=null};
+  m.querySelector(".tg-exitno").onclick=close;
+  m.querySelector(".tg-exityes").onclick=()=>{close();go()};
+  m.onclick=e=>{if(e.target===m)close()};
+  setTimeout(()=>{const b=m.querySelector(".tg-exitno");b&&b.focus()},30);
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;
+  const h=a.getAttribute("href")||"";
+  if(!/(^|\/)(index|couple)\.html(#.*)?$/.test(h))return;
+  if(!isPlaying())return;
+  e.preventDefault();e.stopPropagation();confirmExit(()=>{location.href=h});
+},true);
+const st2=document.createElement("style");st2.textContent=`
+.tg-exit{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(8,6,18,.72);backdrop-filter:blur(4px);animation:tgfade .2s ease}
+.tg-exitbox{width:min(360px,100%);display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center;padding:22px 18px 18px;border-radius:22px;background:#1B1730;color:#F4F1FF;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.08);font-family:"Readex Pro",system-ui,sans-serif}
+.tg-exiti{font-size:2.6rem;line-height:1}
+.tg-exitbox h3{margin:0;font-family:"Alexandria",system-ui,sans-serif;font-size:1.3rem}
+.tg-exitbox p{margin:0 0 6px;color:#B9B4D8;font-size:.95rem;line-height:1.6}
+.tg-exitbox button{min-height:48px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+.tg-exitno{background:linear-gradient(135deg,#FFB72B,#FF8A5B);color:#1A1030}
+.tg-exityes{background:rgba(255,255,255,.07);color:#FFB3B5}
+.tg-exitbox button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@keyframes tgfade{from{opacity:0}}`;document.head.appendChild(st2);
+
+window.TG={avatar,AV,AV_KEYS,crew,crewPicker,editPlayer,keepAwake,sfx,say,hasArabicVoice,sound,soundToggle,rules,esc,isPlaying,confirmExit};
 })();
