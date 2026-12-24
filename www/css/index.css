@@ -90,3 +90,5 @@
 .m-art .emo-art:nth-child(1){top:0;right:0;width:60px;height:60px;font-size:1.8rem}
 .m-art .emo-art:nth-child(2){bottom:0;right:30px;animation-delay:-1.6s}
 .m-art .emo-art:nth-child(3){top:20px;left:-4px;width:44px;height:44px;font-size:1.2rem;animation-delay:-3.2s}
+.m-online{--a:var(--spy);--b:var(--mint);animation-delay:.04s}
+.m-online .m-tag{background:color-mix(in srgb,var(--mint) 22%,transparent);color:var(--mint-ink)}

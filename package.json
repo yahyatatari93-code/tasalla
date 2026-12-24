@@ -1,6 +1,6 @@
 {
   "name": "tasalla-go",
-  "version": "3.9.1",
+  "version": "4.0.0",
   "private": true,
   "description": "تسلّى غو: ألعاب سهرات وحكي للشلة والثنائي والفرق والمافيا",
   "scripts": {
