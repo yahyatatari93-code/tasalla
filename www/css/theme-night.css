@@ -1,0 +1,163 @@
+/* ============================================================
+   تسلّى غو — «ليل السهرة»
+   هوية وحدة لكل التطبيق: خلفية كحلي غامقة، سطح واحد، لون مميز واحد (زعفراني)،
+   ولون كل لعبة بس كنقطة أو حافة صغيرة. بلا تدرّجات، بلا ظلال تقيلة، بلا حدود.
+   بينحمّل آخر شي بكل صفحة.
+   ============================================================ */
+:root,:root[data-theme],:root[data-theme="dark"],:root[data-theme="light"]{
+  color-scheme:dark;
+  --bg:#0F0E1A!important; --surface:#1A1830!important; --surface-2:#221F3D!important; --glass:#1A1830!important;
+  --ink:#F5F2FF!important; --muted:#A9A3C9!important; --line:#2A2748!important; --shadow:rgba(0,0,0,.45)!important;
+  --accent:#FFB72B; --accent-ink:#0F0E1A; --danger:#FF7A6B;
+
+  --r:22px; --r-sm:16px; --tail:22px;
+  --bubble:22px; --bubble-sm:16px;
+  --coral-ink:#FF8A79!important; --mint-ink:#4FD9B8!important;
+}
+html,body{background:var(--bg)!important;color:var(--ink)}
+body{font-family:var(--body)}
+.bg{display:none!important}
+
+/* الهيدر: شفاف وهادي */
+.top{background:transparent!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;padding-inline:0!important}
+.top .pill,.pill{background:var(--surface)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;border-radius:14px!important;min-height:40px}
+
+/* الأزرار: أساسي زعفراني مسطّح، وثانوي سطح */
+.btn.main,.btn.go,button.main,.o-btn:not(.alt):not(.ghost),.tg-exitno{
+  background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important;border:0!important;background-image:none!important}
+.btn.alt,.btn.ghost,.btn.soft,.o-btn.alt,.tg-exityes{background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important;border:0!important;background-image:none!important}
+.o-btn.ghost{background:transparent!important;color:var(--muted)!important;box-shadow:none!important}
+.btn,.o-btn{border-radius:18px!important}
+.btn[disabled],.o-btn[disabled]{opacity:.4}
+
+/* البطاقات والأسطح */
+.card,.o-card,.panel,.box,.sheet,.seatcard,.seatprof{border:0!important;box-shadow:none!important}
+.o-card{background:var(--surface)!important}
+.o-hero{background:var(--surface)!important}
+
+/* شريط التقدّم */
+.o-progress,.prog{background:var(--surface-2)!important}
+
+/* نوافذ */
+.tg-exitbox,.tg-sheet,.tg-modal>div{background:var(--surface)!important;box-shadow:0 30px 80px -20px #000!important}
+.tg-exit{background:rgba(8,7,16,.78)!important}
+
+/* دائرة الحرف */
+.tg-ini{color:#0F0E1A!important}
+
+/* حقول الكتابة */
+input,textarea,select{color:var(--ink)}
+.o-in,.tg-in,input[type=text],input[type=password]{background:var(--bg)!important;border:1.5px solid var(--line)!important;border-radius:14px!important}
+.o-in:focus,.tg-in:focus,input:focus{border-color:var(--accent)!important;outline:none}
+
+::selection{background:var(--accent);color:var(--accent-ink)}
+
+/* ===== رؤوس الصفحات: عنوان واحد واضح، بلا تدرّج، بلا رسومات زيادة ===== */
+.hero{background:none!important;box-shadow:none!important;border:0!important;padding-inline:0!important}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,9vw,2.6rem)!important;line-height:1.15!important;color:var(--ink)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+.hero h1 em{display:inline!important;font-style:normal!important;text-shadow:none!important;filter:none!important;box-shadow:none!important;padding:0!important;background:none!important;-webkit-text-fill-color:var(--accent)!important;color:var(--accent)!important}
+.hero-art,.hero .art,.hero .emo-art,.hero .bigwrap{display:none!important}
+.hero .edition,.hero .chip,.hero .kick{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:var(--muted)!important;font-size:.82rem!important}
+.hero p{color:var(--muted)!important}
+
+/* ===== اختيار اللاعبين ===== */
+.tg-person{background:var(--surface-2)!important;box-shadow:none!important}
+.tg-person.on{background:var(--surface-2)!important;box-shadow:none!important}
+.tg-person:not(.on){opacity:.4}
+.tg-pick i{background:var(--accent)!important;color:var(--accent-ink)!important}
+.tg-add{outline-color:var(--line)!important;color:var(--accent)!important}
+.tg-btn.go{background:var(--accent)!important;color:var(--accent-ink)!important}
+.tg-btn{background:var(--surface-2)}
+
+/* ===== صفحة الشلة ===== */
+.block{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;border-radius:22px!important}
+.gbtn,.mbtn{background:var(--surface-2)!important;border:0!important;box-shadow:none!important;border-radius:18px!important}
+.gbtn .ico,.mbtn .ico{background:transparent!important}
+.gbtn .play{width:22px!important;height:22px!important;opacity:.85}
+.mbtn[aria-pressed=true],.gbtn[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)!important}
+.go,#start{background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important;border:0!important;background-image:none!important}
+.go small,.go span,#start small{color:var(--accent-ink)!important;opacity:.75}
+.go::before,.go::after{display:none!important}
+.lblrow .dots,.label .dots{display:none!important}
+[class*="seg"] button{background:transparent;border:0!important;box-shadow:none!important}
+[class*="seg"] button[aria-pressed=true],[class*="seg"] button.on{background:var(--surface-2)!important;color:var(--ink)!important}
+.switch input:checked+*,.switch .knob.on,.switch[aria-checked=true]{background:var(--accent)!important}
+.hero h1 em{margin-inline-start:.22em}
+
+.label::before{display:none!important}
+
+/* ===== المافيا ===== */
+.rtog{background:var(--surface-2)!important;border:0!important;box-shadow:none!important}
+.rtog .ic,.rtog svg{color:var(--c)!important}
+.rtog.na{opacity:.4}
+.sw.on,.sw[aria-checked=true]{background:var(--accent)!important}
+.dist .chip,.chip.red,.chip.good,.chip.pink{border:0!important;box-shadow:none!important}
+.opt{border-color:var(--line)!important}
+
+/* ===== الميدان ===== */
+.blockx{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:22px!important}
+.blockx h3{color:var(--ink)!important}
+details.fold>summary{cursor:pointer;list-style:none;font-family:var(--display);font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+details.fold>summary::after{content:"+";color:var(--muted);font-size:1.3rem}
+details.fold[open]>summary::after{content:"−"}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold[open]>summary{margin-bottom:12px}
+.size,.labbtn,.tcard,.ecat,.gi,.spi,.tin{border:0!important;box-shadow:none!important;background:var(--surface-2)!important}
+.size.on,.ecat.on,.tcnt.on{box-shadow:inset 0 0 0 2px var(--accent)!important}
+.btn.go,.btn.resume{background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important}
+.btn.dark{background:var(--accent)!important;color:var(--accent-ink)!important;border:0!important}
+.btn{border-color:transparent!important}
+.top .chip{background:var(--surface)!important;border:0!important}
+
+/* ===== اللوغو والهيدر الموحّد ===== */
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink)!important;text-decoration:none}
+.tg-mark{width:34px;height:34px;flex:none;border-radius:11px 11px 11px 4px;background:var(--accent);display:grid;place-items:center}
+.tg-mark svg{width:20px;height:20px;fill:var(--accent-ink)}
+.tg-word{font-family:var(--display);font-weight:800;font-size:1.15rem;line-height:1}
+.top{gap:8px!important}
+.top .logo{margin-inline-end:auto}
+.pill{display:inline-flex!important;align-items:center;gap:6px;padding:0 12px!important;font-size:.88rem;font-weight:600;text-decoration:none}
+.pill svg{width:18px;height:18px;flex:none}
+.pill.ico{width:40px;padding:0!important;justify-content:center}
+#onlineBtn{margin-inline-start:0!important}
+.menub,.ib{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:14px!important;color:var(--ink)!important}
+.linkish,.lnk,.tg-link,.link{color:var(--accent)!important;text-decoration:none!important}
+
+/* ===== لون كل قسم: حيوية بلا عجقة ===== */
+[data-game=group]{--game:#FF6B57}[data-game=couple]{--game:#FF7AA2}[data-game=maydan]{--game:#22BFA0}[data-game=mafia]{--game:#E5383B}[data-game=online]{--game:#FFB72B}
+[data-game] .hero h1 em{-webkit-text-fill-color:var(--game)!important;color:var(--game)!important}
+[data-game] .hero .edition,[data-game] .hero .kick,[data-game] .hero .chip{color:var(--game)!important;font-weight:700}
+[data-game] body::before{content:"";position:fixed;inset:-20% -30% auto auto;width:90vmax;height:70vmax;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--game) 16%,transparent),transparent);opacity:.9}
+[data-game] .block>.label,[data-game] .blockx>h3,[data-game] .card>h3{display:flex;align-items:center;gap:8px}
+[data-game] .block>.label::after,[data-game] .blockx>h3::before,[data-game] .card>h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--game);order:-1}
+.menub,.ib{width:40px;height:40px;display:inline-grid!important;place-items:center;text-decoration:none}
+.top .brand{font-family:var(--display);font-weight:800}
+
+/* ===== حركة: دخول ناعم وكبسات حيّة ===== */
+@keyframes tgUp{from{transform:translateY(12px);opacity:0}}
+html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o-top))>*{animation:tgUp .45s cubic-bezier(.2,1,.4,1) both}
+html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o-top))>*:nth-child(2){animation-delay:.04s}
+html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o-top))>*:nth-child(3){animation-delay:.08s}
+html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o-top))>*:nth-child(n+4){animation-delay:.12s}
+.btn,.o-btn,.go,.gbtn,.mbtn,.pill,.tg-pick,.o-vote,.size,.h-online{transition:transform .12s ease,filter .2s,box-shadow .25s}
+.btn:active,.o-btn:active,.go:active,.gbtn:active,.mbtn:active,.o-vote:active,.size:active{transform:scale(.96)}
+.btn.main,.go,#start,.o-btn:not(.alt):not(.ghost){box-shadow:0 14px 34px -18px var(--accent)!important}
+.gbtn:hover,.mbtn:hover{filter:brightness(1.12)}
+.gbtn .ico svg{transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.gbtn:hover .ico svg{transform:rotate(-8deg) scale(1.1)}
+@media (prefers-reduced-motion:reduce){:is(#stage,.setup,.app)>*{animation:none!important}}
+
+/* ===== شاشات اللعب بالشلة ===== */
+.elimsteps li{background:var(--surface)!important;box-shadow:none!important}
+.elimsteps li small,.elimsteps li span{color:var(--muted)}
+.bombpass button{background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+.bombpass button .av{overflow:visible!important;background:none!important}
+.bombpass button.hold{background:color-mix(in srgb,var(--bomb) 30%,var(--surface))!important;box-shadow:inset 0 0 0 2px var(--bomb)!important}
+.tg-word{white-space:nowrap}
+.top:has(#tools:not([hidden])) #onlineBtn{display:none!important}
+.top:has(#tools:not([hidden])) .tg-word{display:none}
+.showrules li{background:var(--surface)!important;color:var(--muted)!important;box-shadow:none!important}
+.contestants>div{background:none!important}
+.top .brand{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1}
+.top .tr{flex:none;display:flex;gap:6px;align-items:center}

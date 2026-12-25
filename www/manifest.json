@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#25234F",
-  "theme_color": "#F5F3FB",
+  "background_color": "#0F0E1A",
+  "theme_color": "#0F0E1A",
   "categories": [
     "games",
     "entertainment",

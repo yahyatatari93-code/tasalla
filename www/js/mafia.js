@@ -65,7 +65,7 @@ const isM=i=>R[P(i).role].t==="m";
 const nm=i=>esc(P(i).n);
 const T=window.TG||null;
 /* أفاتار اللاعب من الشلة المحفوظة */
-const avOf=(name,size=40)=>{if(!T)return "";const p=T.crew.byName(name);return p?T.avatar(p.av,size,p.skin):""};
+const avOf=(name,size=40)=>T?T.initial(name,size):"";
 const av=(i,size)=>avOf(P(i).n,size);
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 let timerH=null;function clearT(){if(timerH){clearInterval(timerH);timerH=null}}
@@ -109,19 +109,19 @@ function render(){
   ({deal:renderDeal,day:renderDay,night:renderNight,dawn:renderDawn,vote:renderVote,over:renderOver})[G.phase]();
   window.scrollTo(0,0);
 }
-const topbar=(r)=>`<div class="top"><div class="brand">${IN_APP?`<a class="menub home" href="index.html" aria-label="الرئيسية">⌂</a>`:""}${ic("killer")}مافيا الحارة</div><div class="tr">${r||""}<button class="menub" data-a="menu" aria-label="القائمة">☰</button></div></div>`;
+const topbar=(r)=>`<div class="top"><div class="brand">${IN_APP?`<a class="menub home" href="index.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>`:""}${ic("killer")}مافيا الحارة</div><div class="tr">${r||""}<button class="menub" data-a="menu" aria-label="القائمة">☰</button></div></div>`;
 
 /* ---------- الإعداد ---------- */
 function renderSetup(){
   const pl=plan(),n=setup.names.length,saved=ld(KEY,null);
   const okCount=n>=5,goodOk=pl.n-pl.m-pl.j>=pl.m+1;
-  app.innerHTML=`${IN_APP?`<div class="top"><a class="menub home" href="index.html" aria-label="الرئيسية">⌂</a><span class="chip">تسلّى غو</span></div>`:""}
-  <section class="hero"><span class="chip red">${ic("moon")} موبايل واحد وراوي</span>
+  app.innerHTML=`${IN_APP?`<div class="top"><a class="logo" href="index.html" aria-label="تسلّى غو، الرئيسية"><span class="tg-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7" cy="10.5" r="1.6"/><circle cx="12" cy="10.5" r="1.6"/><circle cx="17" cy="10.5" r="1.6"/></svg></span><b class="tg-word">تسلّى غو</b></a><a class="menub home" href="index.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a></div>`:""}
+  <section class="hero"><span class="chip red">موبايل واحد وراوي</span>
     <h1>مافيا <em>الحارة</em></h1>
-    <p>واحد بيكون الراوي وما بيلعب، وبيمسك الموبايل. بالليل الكل بيغمّض، والموبايل بينادي الأدوار بالصوت، وكل واحد بيأشّر بإيده بلا ما يحكي. ما حدا بيلمس الموبايل غير الراوي.</p></section>
-  <a class="btn ghost" href="online.html?g=mafia" style="display:flex;justify-content:center;text-decoration:none">🌐 العبوها أونلاين: كل واحد دورو على موبايلو</a>
+    <p>الراوي بيمسك الموبايل وما بيلعب. بالليل الكل بيغمّض، والموبايل بينادي الأدوار.</p></section>
+  <a class="btn ghost" href="online.html?g=mafia" style="display:flex;justify-content:center;text-decoration:none">العبوها أونلاين: كل واحد دورو على موبايلو</a>
   ${saved&&saved.phase&&saved.phase!=="over"&&saved.phase!=="setup"?`<button class="btn main" data-a="resume">كمّلوا اللعبة اللي وقفت (الجولة ${saved.round})</button>`:""}
-  ${T?`<div class="card" id="crewBox"></div><p class="seat" style="margin:-6px 4px 0">اختاروا الأسماء بترتيب القعدة: كل واحد على يمين اللي قبله. الترتيب بيحدد مين بيحكي أول بالنهار.</p>`:`<div class="card"><h3>اللاعبين بترتيب القعدة</h3>
+  ${T?`<div class="card" id="crewBox"></div><p class="seat" style="margin:-6px 4px 0">اختاروا الأسماء بترتيب القعدة.</p>`:`<div class="card"><h3>اللاعبين بترتيب القعدة</h3>
     <div class="addrow"><input id="nmIn" placeholder="اسم اللاعب" maxlength="16" autocomplete="off" aria-label="اسم اللاعب"><button data-a="add" aria-label="ضيف">+</button></div>
     <ul class="plist">${setup.names.map((x,i)=>`<li><span>${esc(x)}</span><button data-up="${i}" aria-label="لفوق">↑</button><button data-rm="${i}" aria-label="شيل">×</button></li>`).join("")}</ul>
     <p class="seat">رتّبوا الأسماء متل ما قاعدين، وكل اسم على يمين اللي قبله. الترتيب بيحدد مين بيحكي أول بالنهار.</p></div>`}
@@ -145,9 +145,9 @@ function renderSetup(){
   </div>
   <div class="card"><h3>القواعد</h3>
     <div class="opt"><span>كشف دور الميت</span><button class="sw ${setup.revealDead?"on":""}" data-sw="revealDead" aria-label="كشف دور الميت"></button></div>
-    <div class="opt"><span>صوت الراوي من الموبايل <small class="mut">(بيقرا جمل الليل بصوت عالي)</small></span><button class="sw ${setup.voice?"on":""}" data-sw="voice" aria-label="صوت الراوي"></button></div>
-    <div class="opt"><span>موسيقى الليل <small class="mut">(بتغطّي صوت الحركة وقت الإشارة)</small></span><button class="sw ${setup.music?"on":""}" data-sw="music" aria-label="موسيقى الليل"></button></div>
-    <div class="opt"><span>كلمة أخيرة للميت <small class="mut">(20 ثانية)</small></span><button class="sw ${setup.lastWords?"on":""}" data-sw="lastWords" aria-label="كلمة أخيرة"></button></div>
+    <div class="opt"><span>صوت الراوي</span><button class="sw ${setup.voice?"on":""}" data-sw="voice" aria-label="صوت الراوي"></button></div>
+    <div class="opt"><span>موسيقى الليل</span><button class="sw ${setup.music?"on":""}" data-sw="music" aria-label="موسيقى الليل"></button></div>
+    <div class="opt"><span>كلمة أخيرة للميت</span><button class="sw ${setup.lastWords?"on":""}" data-sw="lastWords" aria-label="كلمة أخيرة"></button></div>
     <div class="opt"><span>وقت الحكي لكل واحد</span><div class="seg">${[30,45,60,90].map(s=>`<button class="${setup.talk===s?"on":""}" data-talk="${s}">${s}ث</button>`).join("")}</div></div>
   </div>
   <button class="btn red" data-a="start" ${okCount&&goodOk?"":"disabled"}>${ic("killer")} وزّعوا الأدوار</button>
@@ -191,11 +191,11 @@ function renderDeal(){
   } else {
     const mates=r.t==="m"?G.players.map((x,k)=>k).filter(k=>k!==i&&isM(k)).map(k=>nm(k)+(P(k).role==="reserve"?" (احتياط)":"")):[];
     app.innerHTML=`${topbar()}<div class="pass" style="gap:12px">
-      <p>اضغط مطوّل على الكرت لتشوف دورك. شيل إصبعك وبيتخبّى.</p>
-      <div class="hold" id="hold" style="--c:${r.c}">
-        <div class="back">${ic("eye")}<span>اضغط مطوّل</span></div>
-        <div class="face">${ic(p.role,"big")}<span class="team">${r.t==="m"?"المافيا":"الصالحين"}</span><h2>${r.n}</h2><p>${r.d}</p>
-          ${r.t==="m"?`<p class="mates">${mates.length?"رفقاتك بالمافيا: "+mates.join("، "):"إنت المافيا الوحيد"}</p>`:""}</div></div>
+      <p>اضغط مطوّل لتشوف دورك. شيل إصبعك وبيتخبّى.</p>
+      <div class="hold flip3d" id="hold" style="--c:${r.c}"><div class="hin">
+        <div class="back"><span class="bmark">${ic("eye")}</span><b>مافيا الحارة</b><span>اضغط مطوّل</span></div>
+        <div class="face"><i class="burst" aria-hidden="true"></i>${ic(p.role,"big")}<span class="team">${r.t==="m"?"المافيا":"الصالحين"}</span><h2>${r.n}</h2><p>${r.d}</p>
+          ${r.t==="m"?`<p class="mates">${mates.length?"رفقاتك بالمافيا: "+mates.join("، "):"إنت المافيا الوحيد"}</p>`:""}</div></div></div>
       <button class="btn main" data-a="hid" ${D.seen?"":"disabled"}>شفت دوري، خبّيه وسلّم الموبايل</button></div>`;
     holdBind($("#hold"),()=>{if(!D.seen){D.seen=true;$('[data-a="hid"]').disabled=false}});
     $('[data-a="hid"]').onclick=()=>{D.open=false;D.i++;

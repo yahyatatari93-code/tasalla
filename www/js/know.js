@@ -47,16 +47,11 @@ const sig=()=>``;
 
 function setup(){
   const C=["var(--a)","var(--b)"];
-  app.innerHTML=`${IN_APP?`<div class="top"><a class="ib" href="${HOME}" aria-label="الرئيسية" style="display:inline-grid;place-items:center;text-decoration:none">⌂</a></div>`:""}<section class="hero"><span class="mut small">❤️ تسلّى غو · الثنائي</span><h1>مين <em>بيعرفني</em> أكتر؟</h1>
-    <p>الموبايل بالنص، وما بيتنقّل أبداً. الموبايل بيعدّ «٣، ٢، ١»، والاتنين بيجاوبوا بنفس اللحظة بالأصابع أو بالإشارة أو بالصوت.</p></section>
+  app.innerHTML=`${IN_APP?`<div class="top"><a class="ib" href="${HOME}" aria-label="الرئيسية" style="display:inline-grid;place-items:center;text-decoration:none"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a></div>`:""}<section class="hero"><span class="mut small">❤️ تسلّى غو · الثنائي</span><h1>مين <em>بيعرفني</em> أكتر؟</h1>
+    <p>الموبايل بيعدّ ٣، ٢، ١، والاتنين بيجاوبوا سوا.</p></section>
   <div class="card"><h3>مين الثنائي؟</h3><div class="pl">${set.p.map((x,i)=>`<label class="pi" style="--c:${C[i]}"><span class="dot"></span><input id="n${i}" value="${esc(x.n)}" placeholder="${i?"الاسم التاني":"الاسم الأول"}" maxlength="14" aria-label="الاسم ${i+1}">
     <span class="gsel">${[["m","هو"],["f","هي"]].map(([g,l])=>`<button data-g="${i}${g}" class="${x.g===g?"on":""}">${l}</button>`).join("")}</span></label>`).join("")}</div></div>
   <div class="card"><h3>طول السهرة</h3><div class="seg">${[[10,"سريعة","10 أسئلة"],[15,"عادية","15 سؤال"],[25,"طويلة","25 سؤال"]].map(([n,a,b])=>`<button data-len="${n}" class="${set.len===n?"on":""}">${a}<small>${b}</small></button>`).join("")}</div></div>
-  <div class="card"><h3>كيف بتنلعب</h3><ul class="how">
-    <li><b>✋</b><span><b>ارفعوا أصابعكم:</b> سؤال عن واحد منكم، ومعه 4 خيارات. عالعد، صاحب السؤال بيرفع رقم الجواب الصح، والتاني بيرفع رقم تخمينه.</span></li>
-    <li><b>👉</b><span><b>أشّروا:</b> «مين فينا…؟». عالعد، الاتنين بيأشّروا بنفس اللحظة.</span></li>
-    <li><b>🗣️</b><span><b>قولوها سوا:</b> عالعد، الاتنين بيقولوا الجواب بصوت عالي.</span></li>
-    <li><b>✓</b><span>كبسة وحدة: تطابقتوا ولا لا؟ تلاتة ورا بعض بتعمل 🔥 وبتاخدوا نقطة زيادة.</span></li></ul></div>
   <button class="btn go" id="start">يلّا نبلّش ❤️</button>`;
   $$("[data-g]").forEach(b=>b.onclick=()=>{const i=+b.dataset.g[0];set.p[i].n=$("#n"+i).value;set.p[i].g=b.dataset.g[1];sv("know_set",set);setup()});
   $$("[data-len]").forEach(b=>b.onclick=()=>{set.p.forEach((x,i)=>x.n=$("#n"+i).value);set.len=+b.dataset.len;sv("know_set",set);setup()});

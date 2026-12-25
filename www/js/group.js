@@ -16,8 +16,8 @@ const GAMES={
   rule:"سؤال عن حدا من القاعدين. كل واحد بيكبس اسم بالسر (بلا كتابة)، ومنكشف الاختيارات مخلوطة. احزروا مين اختار مين.",
   pts:["أول واحد بيحزر صح +1","ما حدا عرفك: +2"]},
  hot:{n:"الكرسي الساخن",s:"مستحيل تكمل للآخر",c:"var(--hot)",
-  rule:"ست درجات من «تسخين» لـ«مستحيل». الوقت بيقصر مع كل درجة (من 20 ثانية لـ8)، والجوكر ممنوع بآخر درجتين، ودرجة المستحيل 3 أسئلة ورا بعض. الأسئلة اللي جوابها اسم حدا من القاعدين: الاسم اللي بتختاره بينحرق وما بتقدر تختاره مرة تانية، فكل ما كمّلت بتنحشر أكتر. الهدف إنك تنسحب!",
-  pts:["كل درجة بتخلصها بتثبّت: 1، 2، 3، 4، 5","وصلت للآخر (مستحيل) +6","انسحبت أو خلص وقتك؟ بتاخد آخر درجة خلصتها","الأسماء اللي بتختارها بتنحرق، وأسئلة المواجهة بتنقال بوجه الشخص"]},
+  rule:"20 سؤال على 6 درجات، من «تسخين» لـ«مستحيل». كل سؤال إلو وقت، ولما يخلص بيطلع اللي بعده لحالو. أسئلة «مين من هون» بتجاوبها بكبسة على اسم، والاسم بينحرق. وفي مهمات: حدا بيسألك، أو بيطلب منك خدمة، أو بتقول سر بالسر.",
+  pts:["كل درجة بتخلصها بتثبّت: 1، 2، 3، 4، 5","وصلت للآخر +6","انسحبت؟ بتاخد آخر درجة خلصتها","الجوكر مرة وحدة، بس بأول 4 درجات"]},
  lie:{n:"صح ولا كذب",s:"جملة وحدة كذبة",c:"var(--lie)",
   rule:"اللاعب بيحكي ثلاث جمل عن حاله، وحدة منهم كذبة. الكل بيصوّت عالكذبة بالأصابع.",
   pts:["كل واحد بيكشفها +1","ما حدا كشفها: الكذّاب +3"]},
@@ -38,8 +38,8 @@ const GAMES={
   pts:["نفّذ: عدد النجوم","ما كمّله: المتحدّي +1","رفض: المتحدّي بياخد النجوم، والضحية −1"]}
 };
 const MODES={
- elim:{n:"الإقصاء",s:"كل كم جولة، آخر اثنين بالنقاط بيروحوا على تصويت سري، والأكتر أصوات بيطلع",ic:"door"},
- classic:{n:"الكلاسيكي",s:"ما حدا بيطلع: الكل بيلعب كل الجولات، وكل واحد بيجمع نقاطه، والأعلى بياخد التاج",ic:"coin"}
+ elim:{n:"الإقصاء",s:"كل كم جولة بيطلع واحد",ic:"door"},
+ classic:{n:"الكلاسيكي",s:"الكل للآخر، والأعلى بيربح",ic:"coin"}
 };
 
 /* ---------------- state ---------------- */
@@ -232,7 +232,7 @@ function totalsHTML(names,limit){
 `;document.head.appendChild(st)})();
 function saveSetup(){try{localStorage.setItem("tg_group_setup",JSON.stringify(S))}catch(e){}}
 /* أفاتار اللاعب من الشلة المحفوظة، وإذا ما في، أول حرف من اسمه */
-function avFace(p,cc){const q=window.TG&&TG.crew.byName(p);return q?`<span class="av avimg">${TG.avatar(q.av,64,q.skin)}</span>`:`<span class="av" style="--cc:${cc}">${esc(p.slice(0,1))}</span>`}
+function avFace(p,cc){const q=window.TG&&TG.crew.byName(p);return window.TG?`<span class="av avimg">${TG.initial(p,64)}</span>`:`<span class="av" style="--cc:${cc}">${esc(p.slice(0,1))}</span>`}
 /* النواة المشتركة (الشلة المحفوظة، الأفاتارات، الشاشة ما بتطفي، الصوت). بتنحمّل لحالها إذا مو موجودة */
 (function(){if(window.TG)return;const sc=document.createElement("script");sc.src="js/tg-core.js";sc.onload=()=>{if(!G&&document.querySelector("#crewSlot"))renderSetup()};document.head.appendChild(sc)})();
 let G=null, cleanup=null;
@@ -274,30 +274,31 @@ function renderSetup(){
   const n=S.players.length;
   const est=S.rounds;
   stage.innerHTML=`
-  <section class="hero"><span class="edition">تسلّى غو · الشلة · 3 إلى 12 لاعب</span>
+  <section class="hero"><span class="edition">3 لـ 12 لاعب · موبايل واحد</span>
     <div class="hero-art live" aria-hidden="true"><span>${svg("bomb")}</span><span>${svg("said")}</span><span>${svg("hot")}</span><span>${svg("spy")}</span></div>
     <h1>سهرة<em>الشلة</em></h1>
-    <p>موبايل واحد بالنص، و${Object.keys(GAMES).filter(k=>k!=="dare"||S.dareOn).length} ألعاب بتتناوب، ونقاط بتتجمّع لكل واحد بكل السهرات.</p></section>
+    </section>
   ${window.TG?`<section class="block" id="crewBox"></section>`:`<section class="block" id="crewSlot"><span class="label">اللاعبين (${n})</span>
     <div class="players">${S.players.map((p,i)=>`<span class="chip" data-i="${esc(p.slice(0,1))}" style="--cc:${CC[i%7]}">${esc(p)}<button data-del="${i}" aria-label="احذف ${esc(p)}">×</button></span>`).join("")}</div>
     <form class="addrow" id="addForm"><input id="newName" type="text" maxlength="14" placeholder="اسم لاعب جديد" autocomplete="off" aria-label="اسم لاعب جديد"><button type="submit">أضف</button></form></section>`}
-  <section class="block"><div class="lblrow"><span class="label">طريقة الحساب</span><button class="linkish" id="rulesBtn">كيف بتنحسب النقاط؟</button></div>
+  <section class="block"><div class="lblrow"><span class="label">الحساب</span><button class="linkish" id="rulesBtn">كيف؟</button></div>
     <div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mbtn" data-m="${k}" aria-pressed="${S.mode===k}"><span class="ico">${svg(m.ic)}</span><span><b>${m.n}</b><small>${m.s}</small></span></button>`).join("")}</div>
     ${S.mode==="elim"?`<span class="label">منودّع واحد كل:</span>
       <div class="seg4 seg3c">${EVERY_OPTS.map(v=>`<button data-every="${v}" aria-pressed="${S.every===v}">${v} جولات</button>`).join("")}</div>
-      <p class="hint">بعد كل ${S.every} جولات: آخر اثنين بالنقاط بيدخلوا منطقة الخطر، كل واحد إلو خطاب بقاء، والباقيين والأشباح بيصوّتوا بالسر. الأكتر أصوات بيطلع. مع ${n} لاعبين بيصير في ${Math.max(0,n-2)} تصويتات (حوالي ${Math.max(0,n-2)*S.every} جولة)، وبعدين النهائي بين آخر اثنين.</p>`
+      <p class="hint">كل ${S.every} جولات بيطلع واحد بالتصويت.</p>`
     :`<span class="label">عدد الجولات</span>
       <div class="seg4">${[8,12,16,20].map(v=>`<button data-r="${v}" aria-pressed="${S.rounds===v}">${v}</button>`).join("")}</div>
-      <p class="hint">الكلاسيكي: ما حدا بيطلع. الكل بيلعب الـ${S.rounds} جولة للآخر، وكل واحد بيجمع نقاطه، وبالآخر الأعلى نقاط بياخد التاج. منيح للقعدة الهادية لما بدكن الكل يضل باللعب.</p>`}
+      <p class="hint">ما حدا بيطلع، والأعلى نقاط بيربح.</p>`}
     <label class="switch"><input type="checkbox" id="twists" ${S.twists?"checked":""}><span class="sw" aria-hidden="true"></span>
-      <span><b>المفاجآت</b><small>جولات ذهبية، حرامي، سلسلة نار${S.mode==="elim"?"، دروع ولعنات الأشباح":""}</small></span></label></section>
-  <section class="block"><span class="label">اكبس على لعبة لتلعبها لحالها، أو اختار السهرة المخلوطة</span>
+      <span><b>المفاجآت</b><small>جولات ذهبية وحرامي وأكتر</small></span></label></section>
+  <section class="block"><span class="label">الألعاب</span>
     <div class="games">${Object.entries(GAMES).filter(([k])=>k!=="dare"||S.dareOn).map(([k,g])=>`<button class="gbtn" data-g="${k}" style="--gc:${g.c}" aria-label="العب ${g.n}"><span class="ico">${svg(k)}</span><span class="gtxt"><b>${g.n}</b><small>${g.s}</small></span><span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M11 3.5v9L4 8z" fill="currentColor"/></svg></span></button>`).join("")}</div>
     <label class="switch"><input type="checkbox" id="spicy" ${S.spicy?"checked":""}><span class="sw" aria-hidden="true"></span>
-      <span><b>أسئلة جريئة</b><small>«مين ما بتأمنه على سر؟»، «مين بيصب الزيت عالنار؟»… للقعدات اللي بتتحمّل الصراحة</small></span></label>
-    <div class="addon"><span><b>🔒 لعبة التحدي ${S.dareOn?"(ظاهرة)":"(مخفية)"}</b><small>على طرف، بتطلع بس إذا فعّلتوها</small></span><button class="pill" id="dareTg">${S.dareOn?"خبّيها":"فعّلها"}</button></div></section>
-  ${totalsHTML(null,8)?`<section class="block"><div class="lblrow"><span class="label">🏆 رصيد الشلة (كل السهرات)</span><button class="linkish" id="resetTot">صفّر</button></div>${totalsHTML(null,8)}</section>`:""}
-  <button class="go" id="start">سهرة مخلوطة<small>${MODES[S.mode].n} · ${Object.keys(GAMES).length-MIXED_OUT.length} ألعاب بالدور (بدون مين فينا والتحدي والكرسي الساخن)</small></button>
+      <span><b>أسئلة جريئة</b><small>للقعدات اللي بتتحمّل الصراحة</small></span></label>
+    <div class="addon"><span><b>لعبة التحدي</b><small>${S.dareOn?"ظاهرة":"مخفية"}</small></span><button class="pill" id="dareTg">${S.dareOn?"خبّيها":"فعّلها"}</button></div></section>
+  ${totalsHTML(null,8)?`<section class="block"><div class="lblrow"><span class="label">رصيد الشلة</span><button class="linkish" id="resetTot">صفّر</button></div>${totalsHTML(null,8)}</section>`:""}
+  <button class="tg-sugbtn" type="button" data-suggest="who">💡 اقترح سؤال</button>
+  <button class="go" id="start">سهرة مخلوطة<small>${MODES[S.mode].n} · ${Object.keys(GAMES).length-MIXED_OUT.length} ألعاب بالدور</small></button>
   <p class="note">${LIBRARY.toLocaleString("en")} بطاقة وكلمة · ما بيتكرر شي لحد ما تخلص المكتبة كلها${seenCount()?` · لعبتوا ${Math.min(seenCount(),LIBRARY).toLocaleString("en")} لهلق <button class="linkish" id="resetSeen">صفّر</button>`:""}</p>
   <p class="note">الأجوبة المكتوبة ما بتنحفظ أبداً.</p>`;
   if(window.TG&&!TG.crew.all().length&&S.players.length){const ids=S.players.map(n=>TG.crew.add(n).id);TG.crew.save(null,ids)}
@@ -748,9 +749,10 @@ function rSaidNames(){
 /* ---- الكرسي الساخن: بطاقة تعريف، وبعدها خمس درجات أحرج فأحرج ---- */
 const ZOD=["الحمل","الثور","الجوزاء","السرطان","الأسد","العذراء","الميزان","العقرب","القوس","الجدي","الدلو","الحوت"];
 const LV=[null,{n:"تسخين",f:"🙂"},{n:"دافي",f:"🌶"},{n:"حامي",f:"🔥"},{n:"نار",f:"🔥🔥"},{n:"جحيم",f:"😈"},{n:"مستحيل",f:"💀"}];
-const LADDER=[0,1,2,3,4,5,6],PER=[0,2,2,2,2,2,3],TOPLV=6,SEAT_T=20;
+const LADDER=[0,1,2,3,4,5,6],PER=[0,3,3,4,4,3,3],TOPLV=6,SEAT_T=20;
 /* كل درجة الوقت أقصر، والجوكر بس بأول 4 درجات، والمستحيل 3 أسئلة */
-const SEAT_TL=[0,20,18,15,12,10,8],JOKER_MAX=4;
+const SEAT_TL=[0,25,25,22,20,18,18],JOKER_MAX=4;
+const HOT_ALL=()=>HOT_IMP.concat(typeof HOT_MORE!=="undefined"?HOT_MORE:[]);
 let PROF={};try{PROF=JSON.parse(localStorage.getItem("tg_profiles")||"{}")||{}}catch(e){}
 function saveProf(){try{localStorage.setItem("tg_profiles",JSON.stringify(PROF))}catch(e){}}
 function pickF(key,src){ // بدون تكرار، من مجموعة مفلترة حسب بطاقة التعريف
@@ -760,6 +762,7 @@ function pickF(key,src){ // بدون تكرار، من مجموعة مفلترة
 function seatFlags(pr){return (pr.st!=="single"?"P":"S")+(pr.st==="married"?"M":"")+(pr.kids?"K":"")}
 function fmtSeat(t,p,pr,x){
   const f=pr.g==="f",partner=pr.st==="married"?(f?"جوزك":"مرتك"):(f?"خطيبك":"خطيبتك");
+  const xf=((PROF[x]||{}).g==="f");t=t.replace(/\{x:([^|}]*)\|([^}]*)\}/g,(_,m,w)=>xf?w:m);
   return t.replace(/\{S\}/g,p).replace(/\{X\}/g,x).replace(/\{P\}/g,partner).replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,w)=>f?w:m);
 }
 function rHotSeat(){
@@ -772,7 +775,6 @@ function rHotSeat(){
       <span class="label">انت</span>${seg("g",[["m","شب"],["f","صبية"]])}
       <span class="label">الحالة</span>${seg("st",[["single","مو مرتبط"],["engaged","خاطب"],["married","متزوج"]])}
       <span class="label">عندك ولاد؟</span>${seg("kids",[[false,"لا"],[true,"إي"]])}
-      <span class="label">شو برجك؟ (إلو أسئلة خاصة 😈)</span><div class="seg3 zod" data-k="z">${[["","ما بعرف"],...ZOD.map(z=>[z,z])].map(([v,t])=>`<button data-v="${v}" aria-pressed="${pr.z===v}">${t}</button>`).join("")}</div>
       <button class="btn main" id="go">يلا عالكرسي 🔥</button></section>`;
     stage.querySelector(".seatprof").onclick=e=>{const b=e.target.closest(".seg3 button");if(!b)return;const k=b.parentNode.dataset.k,v=b.dataset.v;
       pr[k]=k==="kids"?v==="true":v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
@@ -781,29 +783,28 @@ function rHotSeat(){
     const pr=d.pr,fl=seatFlags(pr),others=alive().filter(x=>x!==p),free=others.filter(x=>!d.burn.includes(x));
     if(!d.q){
       const ok=q=>q[0]===d.lv&&[...q[1]].every(c=>fl.includes(c))&&(q[3]!=="p"||free.length>0);
-      const src=HOT_IMP.filter(ok);
+      const ALL=HOT_ALL(),src=ALL.filter(ok);
       const pk=src.length?pickF("imp"+d.lv,src.map(q=>q[2])):null;
-      d.qk=pk?HOT_IMP.find(q=>q[2]===pk&&q[0]===d.lv)[3]:"";d.q=pk||"احكي أكتر شي بتستحي منه عملته السنة الماضية.";
+      d.qk=pk?ALL.find(q=>q[2]===pk&&q[0]===d.lv)[3]:"";d.q=pk||"احكي أكتر شي بتستحي منه عملته السنة الماضية.";
       d.x=others.length?rnd(others.filter(x=>!d.burn.includes(x)).length?others.filter(x=>!d.burn.includes(x)):others):p;d.t0=Date.now();
     }
     const lv=LV[d.lv],banked=LADDER[d.lv-1],isP=d.qk==="p";
     stage.innerHTML=`<div class="ladder">${[1,2,3,4,5,6].map(k=>`<i class="${k<d.lv?"done":k===d.lv?"on":""}"><b>${LV[k].f}</b><span>${LV[k].n}</span></i>`).join("")}</div>
-      <div class="cardwrap"><article class="card seatcard lv${Math.min(5,d.lv)}${isP?" pq":""}"><div class="head"><span class="sticker">${svg("hot")}درجة ${d.lv}: ${lv.n} ${lv.f}</span><span>سؤال ${d.i+1} من ${PER[d.lv]}</span></div>
+      <div class="cardwrap"><article class="card seatcard lv${Math.min(5,d.lv)}${isP?" pq":""}"><div class="head"><span class="sticker">${svg("hot")}درجة ${d.lv}: ${lv.n} ${lv.f}</span><span>سؤال ${PER.slice(1,d.lv).reduce((a,b)=>a+b,0)+d.i+1} من ${PER.reduce((a,b)=>a+b,0)}</span></div>
         <div class="to">عالكرسي: <b>${esc(p)}</b></div>
         <p class="q">${esc(fmtSeat(d.q,p,pr,d.x))}</p>
         <p class="seattime" id="st">${SEAT_TL[d.lv]}</p>
         ${isP?`<div class="seatpick">${others.map(x=>`<button data-sp="${esc(x)}" ${d.burn.includes(x)?"disabled":""}>${d.burn.includes(x)?"🔥 ":""}${esc(x)}</button>`).join("")}</div>`:""}
-        <p class="howto">${isP?"جاوب بكبسة على الاسم. الاسم بينحرق وما بترجع تختاره. ":""}${banked?nfix(`مثبّت معك +${banked}. إذا انسحبت هلق بتاخدهن.`):"لسا ما ثبّتت شي."}</p></article></div>
+        <p class="howto">${isP?"اكبس على اسم. الاسم بينحرق. ":""}السؤال الجاي بيطلع لحالو لما يخلص الوقت.${banked?nfix(` · مثبّت معك +${banked}`):""}</p></article></div>
       ${d.burn.length&&!isP?`<div class="burned">🔥 محروقين: ${d.burn.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
-      <div class="seatbtns"><button class="btn" id="out">انسحب</button><button class="btn" id="jk" ${d.joker&&d.lv<=JOKER_MAX?"":"disabled"}>🃏 جوكر${!d.joker?" (راح)":d.lv>JOKER_MAX?" (ممنوع هون)":""}</button>${isP?"":`<button class="btn main" id="ok">جاوب ✓</button>`}</div>`;
+      <div class="seatbtns"><button class="btn" id="out">انسحب</button><button class="btn" id="jk" ${d.joker&&d.lv<=JOKER_MAX?"":"disabled"}>🃏 جوكر${!d.joker?" (راح)":d.lv>JOKER_MAX?" (ممنوع هون)":""}</button></div>`;
     const answered=()=>{stopAll();beep(900,.05);d.q=null;d.i++;
       if(d.i>=PER[d.lv]){d.i=0;d.lv++;
         if(d.lv>TOPLV){d.done=TOPLV;return go("res")}
         toast(`ثبّتت +${LADDER[d.lv-1]}! الدرجة الجاية: ${LV[d.lv].n} ${LV[d.lv].f}`);buzz(60)}
       render()};
     const left0=Math.max(1,SEAT_TL[d.lv]-Math.floor((Date.now()-d.t0)/1000));
-    timer(left0,l=>{const t=$("#st");if(t){t.textContent=l>0?l:"خلص!";t.classList.toggle("hot",l<=5)}if(l>0&&l<=5)beep(700,.04)},()=>{beep(200,.4);toast("خلص الوقت! انحسب انسحاب");d.done=d.lv-1;d.timeout=true;go("res")});
-    if(!isP)$("#ok").onclick=answered;
+    timer(left0,l=>{const t=$("#st");if(t){t.textContent=l>0?l:"خلص!";t.classList.toggle("hot",l<=5)}if(l>0&&l<=5)beep(700,.04)},()=>{beep(300,.15);answered()});
     stage.querySelectorAll("[data-sp]").forEach(b2=>b2.onclick=()=>{d.burn.push(b2.dataset.sp);answered()});
     $("#jk").onclick=()=>{if(!d.joker||d.lv>JOKER_MAX)return;stopAll();d.joker=0;d.q=null;beep(500,.08);render()};
     $("#out").onclick=()=>{stopAll();d.done=d.lv-1;go("res")};
@@ -1308,7 +1309,7 @@ function finish(){
     ${aw.length?`<span class="label">ألقاب الليلة</span><div class="awards">${aw.map(([[p,n],k,t,f])=>`<div class="award" style="--ac:${GAMES[k]?GAMES[k].c:"var(--who)"}"><span class="ico">${svg(k)}</span><small>${t}</small><strong>${esc(p)}</strong><small>${f(n)}</small></div>`).join("")}</div>`:""}
     <span class="label">الترتيب الكامل</span>
     <ol class="board">${r.map((x,i)=>`<li class="${x.out?"gh":""}"><span class="rank">${i+1}</span><span class="nm">${esc(x.p)}${x.out?`<small>طلع بالجولة ${x.out}</small>`:""}<small class="totgain">رصيده بالشلة: ${T0[x.p]?T0[x.p].pts:x.pts}</small></span><span></span><b>${num(x.pts)}</b></li>`).join("")}</ol>
-    <span class="label">🏆 رصيد الشلة (كل السهرات)</span>${totalsHTML(S.players,12)}
+    <span class="label">رصيد الشلة</span>${totalsHTML(S.players,12)}
     <button class="go" id="again">سهرة جديدة بنفس الشلة</button></section>`;
   $("#again").onclick=renderSetup;window.scrollTo({top:0});
 }

@@ -45,8 +45,8 @@ function render(){
   const c=couple();
   if(!c)return pick();
   const m=meters(c),[A,B]=c.p;
-  app.innerHTML=`<div class="top">${IN_APP?`<a class="ib" href="index.html" aria-label="الرئيسية">⌂</a>`:"<span></span>"}<span class="kick">الثنائي</span></div>
-  <section class="pair"><div class="avs">${TG.avatar(A.av,72,A.skin)}<span class="hrt">❤</span>${TG.avatar(B.av,72,B.skin)}</div>
+  app.innerHTML=`<div class="top">${IN_APP?`<a class="ib" href="index.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>`:"<span></span>"}<span class="kick">الثنائي</span></div>
+  <section class="pair"><div class="avs">${TG.initial(A.n,72)}<span class="hrt">❤</span>${TG.initial(B.n,72)}</div>
     <h1>${esc(A.n)} <i>و</i> ${esc(B.n)}</h1><button class="link" id="chg">غيّر الثنائي</button></section>
   <section class="meters">${gauge(m.honesty,"الصراحة",m.honesty==null?"من «مستحيل تكملوا للآخر»":m.reached>5?"كمّلتوا للآخر 🏆":`وصلتوا للمستوى ${m.reached} من 5`,"#FF4D4D")}
     ${gauge(m.match,"التوافق",m.match==null?"من «مين بيعرفني أكتر»":m.knowN>1?`معدّلكم ${m.matchAvg}% بـ${m.knowN} جولات`:"آخر جولة","#9F91F6")}</section>
@@ -61,8 +61,8 @@ function render(){
 }
 function pick(){
   const c=couple();
-  app.innerHTML=`<div class="top">${IN_APP?`<a class="ib" href="index.html" aria-label="الرئيسية">⌂</a>`:"<span></span>"}<span class="kick">الثنائي</span></div>
-  <section class="hero"><h1>مين الثنائي؟</h1><p>اختاروا اتنين من الشلة المحفوظة، أو ضيفوا حالكم. بعدها كل الألعاب بتعرفكم، ونتايجكم بتنحفظ لتشوفوا قدّيش صريحين وقدّيش متوافقين.</p></section>
+  app.innerHTML=`<div class="top">${IN_APP?`<a class="ib" href="index.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>`:"<span></span>"}<span class="kick">الثنائي</span></div>
+  <section class="hero"><h1>مين الثنائي؟</h1><p>اختاروا اتنين، والنتايج بتنحفظ إلكن.</p></section>
   <section class="games" style="margin-bottom:14px">
     <a class="game" href="online.html?g=know" style="--c:#22BFA0"><span class="gi">🌐</span><div><b>كل واحد بمكان (أونلاين)</b><small>التلات ألعاب من موبايلين، حتى لو كنتو ببلدين</small></div><span class="go">‹</span></a>
   </section>

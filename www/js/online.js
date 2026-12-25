@@ -8,7 +8,7 @@
 const $=s=>document.querySelector(s);
 const stage=$("#stage");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const av=(k,sz=48)=>window.TG?TG.avatar(k||"mahdoum",sz):"";
+const av=(n,sz=48)=>window.TG?TG.initial(n||"؟",sz):"";
 const sfx=n=>{try{TG.sfx(n)}catch(e){}};
 const AVS=window.TG?TG.AV_KEYS:["mahdoum"];
 
@@ -34,7 +34,7 @@ function toast(t){const d=document.createElement("div");d.className="o-toast";d.
 function dots(){return '<span class="o-dots" aria-hidden="true"><i></i><i></i><i></i></span>'}
 function me(){return TGO.me()}
 function nameOf(id){if(P&&P.names&&P.names[id])return P.names[id].n;const p=room&&room.players.find(x=>x.id===id);return p?p.name:"لاعب"}
-function avOf(id){if(P&&P.names&&P.names[id])return P.names[id].a;const p=room&&room.players.find(x=>x.id===id);return p?p.avatar:"mahdoum"}
+function avOf(id){return nameOf(id)}
 
 /* ================= الشاشات ================= */
 function render(){
@@ -51,8 +51,7 @@ function nameBlock(){
   return `<label class="o-k" for="nm">اسمك بالسهرة</label>
   <input class="o-in" id="nm" maxlength="20" autocomplete="nickname" placeholder="مثلاً: أبو صطيف" value="${esc(m.name)}">
   <div class="o-tabs" role="group" aria-label="شب أو صبية"><button type="button" data-gn="m" aria-selected="${m.g!=="f"}">🙋‍♂️ شب</button><button type="button" data-gn="f" aria-selected="${m.g==="f"}">🙋‍♀️ صبية</button></div>
-  <p class="o-k">اختار شخصيتك</p>
-  <div class="o-avs">${AVS.map(k=>`<button class="o-av" type="button" data-av="${k}" aria-pressed="${k===m.avatar}" aria-label="${esc(TG.AV[k].n)}">${av(k,56)}</button>`).join("")}</div>`;
+`;
 }
 function bindName(){
   const nm=$("#nm");if(nm)nm.oninput=()=>TGO.setMe({name:nm.value.trim()});
@@ -64,13 +63,12 @@ function needName(){const m=me();if(!m.name||m.name.length<2){err="اكتب اس
 
 function renderHome(){
   stage.innerHTML=`
-  <section class="o-card o-hero"><div class="o-emo">📱📱📱</div>
-    <h1 class="o-h">كل واحد على موبايلو</h1>
-    <p class="o-sub">واحد بيفتح السهرة، والباقيين بيدخلو بالكود أو بالـ QR.</p></section>
+  <section class="o-top"><h1 class="o-h1">كل واحد على موبايلو</h1>
+    <p class="o-sub">واحد بيفتح السهرة، والباقيين بيدخلو بالكود.</p></section>
   <section class="o-card">${nameBlock()}
     ${err?`<p class="o-err" role="alert">${esc(err)}</p>`:""}
-    <button class="o-btn" id="create" type="button">🎉 افتح سهرة جديدة</button>
-    <button class="o-btn alt" id="toJoin" type="button">🔑 ادخل بكود</button>
+    <button class="o-btn" id="create" type="button">افتح سهرة جديدة</button>
+    <button class="o-btn alt" id="toJoin" type="button">ادخل بكود</button>
     <p class="o-note">${me().uid?`داخل بحساب «${esc(me().name)}»، نقاطك بتنحفظ.`:`بتقدر تلعب كضيف. إذا عملت <button class="o-link" id="toAcct" type="button">حساب</button> بتنحفظ نقاطك.`}</p>
   </section>`;
   bindName();
@@ -110,9 +108,8 @@ async function renderAccount(){
   const u=await TGO.user();
   if(u){
     const m=me();const st=await TGO.myStats();
-    stage.innerHTML=`<section class="o-card"><div class="o-acct-st">${av(m.avatar,56)}<div><h1 class="o-h">${esc(m.name)}</h1><p class="o-sub">حسابك على تسلّى غو</p></div></div>
+    stage.innerHTML=`<section class="o-card"><div class="o-acct-st">${av(m.name,56)}<div><h1 class="o-h">${esc(m.name)}</h1><p class="o-sub">حسابك على تسلّى غو</p></div></div>
       <div class="o-stats"><div><b>${st?st.points:0}</b><small>نقطة</small></div><div><b>${st?st.games:0}</b><small>لعبة</small></div><div><b>${st?st.wins:0}</b><small>فوز</small></div></div>
-      <p class="o-k">غيّر شخصيتك</p><div class="o-avs">${AVS.map(k=>`<button class="o-av" type="button" data-av="${k}" aria-pressed="${k===m.avatar}" aria-label="${esc(TG.AV[k].n)}">${av(k,56)}</button>`).join("")}</div>
       <button class="o-btn alt" id="lb" type="button">🏆 الترتيب العام</button>
       <div id="lbBox"></div>
       <button class="o-btn ghost" id="out" type="button">تسجيل الخروج</button>
@@ -121,7 +118,7 @@ async function renderAccount(){
     document.querySelectorAll("[data-av]").forEach(b=>b.onclick=async()=>{await TGO.updateProfile({avatar:b.dataset.av});sfx("tap");
       document.querySelectorAll("[data-av]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
     $("#lb").onclick=async()=>{const box=$("#lbBox");box.innerHTML=`<p class="o-wait">${dots()}</p>`;const rows=await TGO.leaderboard(20);
-      box.innerHTML=rows.length?`<div class="o-tbl">${rows.map((r,i)=>`<div class="o-tr ${i===0?"first":""}"><span>${i+1}</span>${av(r.avatar,34)}<span>${esc(r.username)}</span><b>${r.points}</b></div>`).join("")}</div>`:`<p class="o-note">لسّا ما في نتائج.</p>`};
+      box.innerHTML=rows.length?`<div class="o-tbl">${rows.map((r,i)=>`<div class="o-tr ${i===0?"first":""}"><span>${i+1}</span>${av(r.username,34)}<span>${esc(r.username)}</span><b>${r.points}</b></div>`).join("")}</div>`:`<p class="o-note">لسّا ما في نتائج.</p>`};
     $("#out").onclick=async()=>{await TGO.signOut();acctTab="in";toast("طلعت من حسابك");view="home";render()};
     $("#del").onclick=()=>TG.confirmExit?confirmDel():null;
     $("#back").onclick=()=>{view=room?"room":"home";render()};
@@ -133,7 +130,6 @@ async function renderAccount(){
     <div class="o-tabs" role="tablist"><button role="tab" aria-selected="${acctTab==="in"}" data-tab="in" type="button">دخول</button><button role="tab" aria-selected="${acctTab==="up"}" data-tab="up" type="button">حساب جديد</button></div>
     <label class="o-k" for="un">اسم المستخدم</label><input class="o-in" id="un" maxlength="24" autocomplete="username" value="${esc(m.name)}">
     <label class="o-k" for="pw">كلمة السر</label><input class="o-in" id="pw" type="password" minlength="6" autocomplete="${acctTab==="in"?"current-password":"new-password"}" placeholder="6 أحرف أو أكتر">
-    ${acctTab==="up"?`<p class="o-k">اختار شخصيتك</p><div class="o-avs">${AVS.map(k=>`<button class="o-av" type="button" data-av="${k}" aria-pressed="${k===m.avatar}" aria-label="${esc(TG.AV[k].n)}">${av(k,56)}</button>`).join("")}</div>`:""}
     ${err?`<p class="o-err" role="alert">${esc(err)}</p>`:""}
     <button class="o-btn" id="go" type="button">${acctTab==="in"?"ادخل":"اعمل الحساب"}</button>
     <p class="o-note">ما بنطلب إيميل ولا رقم موبايل. احفظ كلمة السر منيح.</p>
@@ -192,7 +188,7 @@ async function leaveRoom(silent){
 
 function playersHTML(mark){
   const ids=room.players.map(p=>p.id);
-  return `<div class="o-pl">${room.players.map(p=>`<div class="o-p ${p.id===me().id?"me":""} ${mark&&mark(p.id)?"done":""}">${p.host?'<span class="o-badge" title="المضيف">👑</span>':""}${av(p.avatar,48)}<span>${esc(p.name)}</span>${p.acct?"":"<small>ضيف</small>"}</div>`).join("")}</div>
+  return `<div class="o-pl">${room.players.map(p=>`<div class="o-p ${p.id===me().id?"me":""} ${mark&&mark(p.id)?"done":""}">${p.host?'<span class="o-badge" title="المضيف">👑</span>':""}${av(p.name,48)}<span>${esc(p.name)}</span>${p.acct?"":"<small>ضيف</small>"}</div>`).join("")}</div>
   <p class="o-note">${ids.length} بالسهرة</p>`;
 }
 
@@ -853,6 +849,7 @@ $("#acctBtn").onclick=()=>{view="account";err="";render()};
 window.addEventListener("beforeunload",()=>{if(room)room.leave()});
 const qc=new URLSearchParams(location.search).get("c"),qr=new URLSearchParams(location.search).get("resume");
 if(qc){view="join"}
+if(new URLSearchParams(location.search).get("acct")){view="account"}
 render();
 if(qr){(async()=>{let h=null;try{h=JSON.parse(sessionStorage.getItem("tg_host_"+TGO.cleanCode(qr))||"null")}catch(e){}
   if(!h)return;try{room=new TGO.Room(TGO.cleanCode(qr),{host:true});await room.connect();wire();H=h;view="room";push();history.replaceState(null,"","online.html")}catch(e){toast(e.message);room=null;render()}})()}
