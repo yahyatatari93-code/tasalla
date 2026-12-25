@@ -110,6 +110,7 @@ async function renderAccount(){
     const m=me();const st=await TGO.myStats();
     stage.innerHTML=`<section class="o-card"><div class="o-acct-st">${av(m.name,56)}<div><h1 class="o-h">${esc(m.name)}</h1><p class="o-sub">حسابك على تسلّى غو</p></div></div>
       <div class="o-stats"><div><b>${st?st.points:0}</b><small>نقطة</small></div><div><b>${st?st.games:0}</b><small>لعبة</small></div><div><b>${st?st.wins:0}</b><small>فوز</small></div></div>
+      <a class="o-btn" id="adminBtn" href="admin.html" hidden style="text-decoration:none">🛠️ لوحة الإدارة</a>
       <button class="o-btn alt" id="lb" type="button">🏆 الترتيب العام</button>
       <div id="lbBox"></div>
       <button class="o-btn ghost" id="out" type="button">تسجيل الخروج</button>
@@ -117,6 +118,7 @@ async function renderAccount(){
       <button class="o-btn ghost" id="back" type="button">رجوع</button></section>`;
     document.querySelectorAll("[data-av]").forEach(b=>b.onclick=async()=>{await TGO.updateProfile({avatar:b.dataset.av});sfx("tap");
       document.querySelectorAll("[data-av]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    try{TGO.sb.rpc("is_admin").then(({data})=>{const ab=$("#adminBtn");if(ab&&data)ab.hidden=false})}catch(e){}
     $("#lb").onclick=async()=>{const box=$("#lbBox");box.innerHTML=`<p class="o-wait">${dots()}</p>`;const rows=await TGO.leaderboard(20);
       box.innerHTML=rows.length?`<div class="o-tbl">${rows.map((r,i)=>`<div class="o-tr ${i===0?"first":""}"><span>${i+1}</span>${av(r.username,34)}<span>${esc(r.username)}</span><b>${r.points}</b></div>`).join("")}</div>`:`<p class="o-note">لسّا ما في نتائج.</p>`};
     $("#out").onclick=async()=>{await TGO.signOut();acctTab="in";toast("طلعت من حسابك");view="home";render()};
