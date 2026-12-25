@@ -108,3 +108,28 @@ details.fold[open]>summary{margin-bottom:12px}
 .btn.dark{background:var(--accent)!important;color:var(--accent-ink)!important;border:0!important}
 .btn{border-color:transparent!important}
 .top .chip{background:var(--surface)!important;border:0!important}
+
+/* ===== اللوغو والهيدر الموحّد ===== */
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink)!important;text-decoration:none}
+.tg-mark{width:34px;height:34px;flex:none;border-radius:11px 11px 11px 4px;background:var(--accent);display:grid;place-items:center}
+.tg-mark svg{width:20px;height:20px;fill:var(--accent-ink)}
+.tg-word{font-family:var(--display);font-weight:800;font-size:1.15rem;line-height:1}
+.top{gap:8px!important}
+.top .logo{margin-inline-end:auto}
+.pill{display:inline-flex!important;align-items:center;gap:6px;padding:0 12px!important;font-size:.88rem;font-weight:600;text-decoration:none}
+.pill svg{width:18px;height:18px;flex:none}
+.pill.ico{width:40px;padding:0!important;justify-content:center}
+#onlineBtn{margin-inline-start:0!important}
+.menub,.ib{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:14px!important;color:var(--ink)!important}
+.linkish,.lnk,.tg-link,.link{color:var(--accent)!important;text-decoration:none!important}
+
+/* ===== لون كل قسم: حيوية بلا عجقة ===== */
+[data-game=group]{--game:#FF6B57}[data-game=couple]{--game:#FF7AA2}[data-game=maydan]{--game:#22BFA0}[data-game=mafia]{--game:#E5383B}[data-game=online]{--game:#FFB72B}
+[data-game] .hero h1 em{-webkit-text-fill-color:var(--game)!important;color:var(--game)!important}
+[data-game] .hero .edition,[data-game] .hero .kick,[data-game] .hero .chip{color:var(--game)!important;font-weight:700}
+[data-game] body::before{content:"";position:fixed;inset:-20% -30% auto auto;width:90vmax;height:70vmax;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--game) 16%,transparent),transparent);opacity:.9}
+[data-game] .block>.label,[data-game] .blockx>h3,[data-game] .card>h3{display:flex;align-items:center;gap:8px}
+[data-game] .block>.label::after,[data-game] .blockx>h3::before,[data-game] .card>h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--game);order:-1}
+.menub,.ib{width:40px;height:40px;display:inline-grid!important;place-items:center;text-decoration:none}
+.top .brand{font-family:var(--display);font-weight:800}

@@ -8,7 +8,7 @@
 .h-acct{width:44px;height:44px;border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center;text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.05rem}
 .h-acct svg{width:22px;height:22px}
 .h-hello{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.h-hello h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,8.5vw,2.4rem);line-height:1.22}
+.h-hello h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.7rem,7.5vw,2.1rem);line-height:1.25}
 .h-hello p{margin:0;color:var(--muted);font-size:.95rem}
 .h-online{display:flex;align-items:center;gap:14px;padding:18px;border-radius:22px;background:var(--accent);color:var(--bg);text-decoration:none;transition:transform .12s}
 .h-online:active{transform:scale(.98)}
@@ -18,11 +18,16 @@
 .h-online b{font-family:var(--display);font-size:1.2rem}
 .h-online small{font-size:.82rem;opacity:.8}
 .h-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.h-card{display:flex;flex-direction:column;gap:26px;padding:18px;border-radius:22px;background:var(--surface);color:var(--ink);text-decoration:none;transition:transform .12s,background .2s;animation:hIn .45s cubic-bezier(.2,1,.4,1) both}
+.h-card{display:flex;flex-direction:column;gap:22px;padding:18px;border-radius:22px;background:var(--surface);color:var(--ink);text-decoration:none;transition:transform .12s,background .2s;animation:hIn .45s cubic-bezier(.2,1,.4,1) both}
 .h-card:nth-child(2){animation-delay:.05s}.h-card:nth-child(3){animation-delay:.1s}.h-card:nth-child(4){animation-delay:.15s}
 .h-card:active{transform:scale(.97)}
 .h-card:hover{background:var(--surface-2)}
-.h-card i{width:10px;height:10px;border-radius:50%;background:var(--d)}
+.h-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--d) 16%,transparent);color:var(--d);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.h-ic svg{width:30px;height:30px;fill:currentColor}
+.h-card:hover .h-ic,.h-card:focus-visible .h-ic{transform:rotate(-8deg) scale(1.08)}
+.h-card{position:relative;overflow:hidden}
+.h-card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:140px;height:140px;border-radius:50%;background:var(--d);opacity:.07;transition:opacity .3s,transform .4s}
+.h-card:hover::after{opacity:.14;transform:scale(1.15)}
 .h-card b{display:block;font-family:var(--display);font-size:1.25rem}
 .h-card small{font-size:.8rem;color:var(--muted)}
 @keyframes hIn{from{transform:translateY(10px);opacity:0}}
@@ -39,3 +44,30 @@
 .splash.out{opacity:0;pointer-events:none}
 .splash .sym-xl{width:96px;height:96px;animation:hIn .6s ease both}
 @media (prefers-reduced-motion:reduce){.h-card{animation:none}}
+
+.h-online{position:relative;overflow:hidden;box-shadow:0 14px 40px -18px var(--accent)}
+.h-online::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.6s ease-in-out 1.2s infinite}
+@keyframes shine{0%,60%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+.h-online>*{position:relative}
+@media (prefers-reduced-motion:reduce){.h-online::before{animation:none;display:none}}
+
+/* الألعاب: كل لعبة بسطر كامل، بلونها */
+.h-rows{display:flex;flex-direction:column;gap:12px}
+.h-row{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px;border-radius:24px;text-decoration:none;color:var(--ink);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--d) 24%,var(--surface)) 0%,var(--surface) 70%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--d) 22%,transparent);transition:transform .15s,box-shadow .25s;animation:hIn .5s cubic-bezier(.2,1,.4,1) both}
+.h-row:nth-child(2){animation-delay:.06s}.h-row:nth-child(3){animation-delay:.12s}.h-row:nth-child(4){animation-delay:.18s}
+.h-row:active{transform:scale(.98)}
+.h-row:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--d) 55%,transparent),0 18px 40px -24px var(--d)}
+.h-row::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;inset-inline-start:-50px;top:-60px;background:var(--d);opacity:.08;pointer-events:none}
+.r-art{width:72px;height:72px;flex:none;border-radius:22px;display:grid;place-items:center;background:var(--d);color:#fff;box-shadow:0 12px 26px -12px var(--d);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.r-art svg{width:42px;height:42px;fill:currentColor}
+.r-art svg ellipse{fill:var(--d)}
+.h-row:hover .r-art{transform:rotate(-7deg) scale(1.06)}
+.r-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.r-txt small{font-size:.74rem;font-weight:700;color:var(--d);letter-spacing:.01em}
+.r-txt b{font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1.25}
+.r-txt span{font-size:.84rem;color:var(--muted);line-height:1.5}
+.r-go{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--d) 18%,transparent);color:var(--d)}
+.r-go svg{width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){.h-row{animation:none}}

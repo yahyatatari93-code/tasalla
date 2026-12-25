@@ -23,7 +23,7 @@ let AC=null;function tone(f,d=.15,t="sine",v=.2,w=0){try{AC=AC||new (window.Audi
 const SFX={tick:()=>tone(660,.12,"triangle",.22),go:()=>{tone(880,.12,"square",.16);tone(1320,.22,"triangle",.18,.08)},yes:()=>[660,880,1175].forEach((f,i)=>tone(f,.16,"triangle",.2,i*.08)),no:()=>{tone(220,.25,"sawtooth",.14);tone(150,.4,"sawtooth",.14,.18)},up:()=>[392,523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.17,i*.1))};
 
 const sig=()=>``;
-const head=(extra="")=>`<div class="top"><div class="brand">${IN_APP?`<a class="ib" href="${COUPLE?"couple.html":"index.html"}" aria-label="الرئيسية">⌂</a>`:""}<i>🔥</i> مستحيل تكملوا للآخر</div>${extra}</div>`;
+const head=(extra="")=>`<div class="top"><div class="brand">${IN_APP?`<a class="ib" href="${COUPLE?"couple.html":"index.html"}" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>`:""}<i>🔥</i> مستحيل تكملوا للآخر</div>${extra}</div>`;
 
 /* ---------- 1. الأسماء ---------- */
 function screenNames(){

@@ -47,7 +47,7 @@ const sig=()=>``;
 
 function setup(){
   const C=["var(--a)","var(--b)"];
-  app.innerHTML=`${IN_APP?`<div class="top"><a class="ib" href="${HOME}" aria-label="الرئيسية" style="display:inline-grid;place-items:center;text-decoration:none">⌂</a></div>`:""}<section class="hero"><span class="mut small">❤️ تسلّى غو · الثنائي</span><h1>مين <em>بيعرفني</em> أكتر؟</h1>
+  app.innerHTML=`${IN_APP?`<div class="top"><a class="ib" href="${HOME}" aria-label="الرئيسية" style="display:inline-grid;place-items:center;text-decoration:none"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a></div>`:""}<section class="hero"><span class="mut small">❤️ تسلّى غو · الثنائي</span><h1>مين <em>بيعرفني</em> أكتر؟</h1>
     <p>الموبايل بيعدّ ٣، ٢، ١، والاتنين بيجاوبوا سوا.</p></section>
   <div class="card"><h3>مين الثنائي؟</h3><div class="pl">${set.p.map((x,i)=>`<label class="pi" style="--c:${C[i]}"><span class="dot"></span><input id="n${i}" value="${esc(x.n)}" placeholder="${i?"الاسم التاني":"الاسم الأول"}" maxlength="14" aria-label="الاسم ${i+1}">
     <span class="gsel">${[["m","هو"],["f","هي"]].map(([g,l])=>`<button data-g="${i}${g}" class="${x.g===g?"on":""}">${l}</button>`).join("")}</span></label>`).join("")}</div></div>

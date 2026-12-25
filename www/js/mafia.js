@@ -109,13 +109,13 @@ function render(){
   ({deal:renderDeal,day:renderDay,night:renderNight,dawn:renderDawn,vote:renderVote,over:renderOver})[G.phase]();
   window.scrollTo(0,0);
 }
-const topbar=(r)=>`<div class="top"><div class="brand">${IN_APP?`<a class="menub home" href="index.html" aria-label="الرئيسية">⌂</a>`:""}${ic("killer")}مافيا الحارة</div><div class="tr">${r||""}<button class="menub" data-a="menu" aria-label="القائمة">☰</button></div></div>`;
+const topbar=(r)=>`<div class="top"><div class="brand">${IN_APP?`<a class="menub home" href="index.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>`:""}${ic("killer")}مافيا الحارة</div><div class="tr">${r||""}<button class="menub" data-a="menu" aria-label="القائمة">☰</button></div></div>`;
 
 /* ---------- الإعداد ---------- */
 function renderSetup(){
   const pl=plan(),n=setup.names.length,saved=ld(KEY,null);
   const okCount=n>=5,goodOk=pl.n-pl.m-pl.j>=pl.m+1;
-  app.innerHTML=`${IN_APP?`<div class="top"><a class="menub home" href="index.html" aria-label="الرئيسية">⌂</a><span class="chip">تسلّى غو</span></div>`:""}
+  app.innerHTML=`${IN_APP?`<div class="top"><a class="logo" href="index.html" aria-label="تسلّى غو، الرئيسية"><span class="tg-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7" cy="10.5" r="1.6"/><circle cx="12" cy="10.5" r="1.6"/><circle cx="17" cy="10.5" r="1.6"/></svg></span><b class="tg-word">تسلّى غو</b></a><a class="menub home" href="index.html" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a></div>`:""}
   <section class="hero"><span class="chip red">موبايل واحد وراوي</span>
     <h1>مافيا <em>الحارة</em></h1>
     <p>الراوي بيمسك الموبايل وما بيلعب. بالليل الكل بيغمّض، والموبايل بينادي الأدوار.</p></section>
