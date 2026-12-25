@@ -147,3 +147,17 @@ html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o
 .gbtn .ico svg{transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
 .gbtn:hover .ico svg{transform:rotate(-8deg) scale(1.1)}
 @media (prefers-reduced-motion:reduce){:is(#stage,.setup,.app)>*{animation:none!important}}
+
+/* ===== شاشات اللعب بالشلة ===== */
+.elimsteps li{background:var(--surface)!important;box-shadow:none!important}
+.elimsteps li small,.elimsteps li span{color:var(--muted)}
+.bombpass button{background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+.bombpass button .av{overflow:visible!important;background:none!important}
+.bombpass button.hold{background:color-mix(in srgb,var(--bomb) 30%,var(--surface))!important;box-shadow:inset 0 0 0 2px var(--bomb)!important}
+.tg-word{white-space:nowrap}
+.top:has(#tools:not([hidden])) #onlineBtn{display:none!important}
+.top:has(#tools:not([hidden])) .tg-word{display:none}
+.showrules li{background:var(--surface)!important;color:var(--muted)!important;box-shadow:none!important}
+.contestants>div{background:none!important}
+.top .brand{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1}
+.top .tr{flex:none;display:flex;gap:6px;align-items:center}
