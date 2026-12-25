@@ -864,6 +864,7 @@ function renderSetup(){
   <details class="blockx fold"><summary>فئات الإيموجي</summary>
     <div class="emocats">${Object.entries(EMO_CATS).map(([k,c])=>`<button class="ecat${setup.emoCats.includes(k)?" on":""}" data-ecat="${k}">${c.e} ${c.n} <small>${emoPool().filter(x=>x[1]===k).length}</small></button>`).join("")}</div>
     <div class="row2 ecatall"><button class="btn ghost" data-ecatall="1">كلهن</button><button class="btn ghost" data-ecatall="0">شيل الكل</button></div></details>
+  <button class="tg-sugbtn" type="button" data-suggest="maydan">💡 اقترح سؤال للميدان</button>
   <button class="btn go" id="start">${ico("swords","#1A1030")} افتحوا اللوحة</button>
   <details class="blockx fold"><summary>شرح الألعاب</summary>
   <div>

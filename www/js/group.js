@@ -297,6 +297,7 @@ function renderSetup(){
       <span><b>أسئلة جريئة</b><small>للقعدات اللي بتتحمّل الصراحة</small></span></label>
     <div class="addon"><span><b>لعبة التحدي</b><small>${S.dareOn?"ظاهرة":"مخفية"}</small></span><button class="pill" id="dareTg">${S.dareOn?"خبّيها":"فعّلها"}</button></div></section>
   ${totalsHTML(null,8)?`<section class="block"><div class="lblrow"><span class="label">رصيد الشلة</span><button class="linkish" id="resetTot">صفّر</button></div>${totalsHTML(null,8)}</section>`:""}
+  <button class="tg-sugbtn" type="button" data-suggest="who">💡 اقترح سؤال</button>
   <button class="go" id="start">سهرة مخلوطة<small>${MODES[S.mode].n} · ${Object.keys(GAMES).length-MIXED_OUT.length} ألعاب بالدور</small></button>
   <p class="note">${LIBRARY.toLocaleString("en")} بطاقة وكلمة · ما بيتكرر شي لحد ما تخلص المكتبة كلها${seenCount()?` · لعبتوا ${Math.min(seenCount(),LIBRARY).toLocaleString("en")} لهلق <button class="linkish" id="resetSeen">صفّر</button>`:""}</p>
   <p class="note">الأجوبة المكتوبة ما بتنحفظ أبداً.</p>`;

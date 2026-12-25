@@ -55,7 +55,7 @@ input,textarea,select{color:var(--ink)}
 /* ===== رؤوس الصفحات: عنوان واحد واضح، بلا تدرّج، بلا رسومات زيادة ===== */
 .hero{background:none!important;box-shadow:none!important;border:0!important;padding-inline:0!important}
 .hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,9vw,2.6rem)!important;line-height:1.15!important;color:var(--ink)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
-.hero h1 em{display:inline!important;text-shadow:none!important;filter:none!important;box-shadow:none!important;padding:0!important;background:none!important;-webkit-text-fill-color:var(--accent)!important;color:var(--accent)!important}
+.hero h1 em{display:inline!important;font-style:normal!important;text-shadow:none!important;filter:none!important;box-shadow:none!important;padding:0!important;background:none!important;-webkit-text-fill-color:var(--accent)!important;color:var(--accent)!important}
 .hero-art,.hero .art,.hero .emo-art,.hero .bigwrap{display:none!important}
 .hero .edition,.hero .chip,.hero .kick{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:var(--muted)!important;font-size:.82rem!important}
 .hero p{color:var(--muted)!important}
