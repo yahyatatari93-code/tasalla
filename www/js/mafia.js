@@ -191,11 +191,11 @@ function renderDeal(){
   } else {
     const mates=r.t==="m"?G.players.map((x,k)=>k).filter(k=>k!==i&&isM(k)).map(k=>nm(k)+(P(k).role==="reserve"?" (احتياط)":"")):[];
     app.innerHTML=`${topbar()}<div class="pass" style="gap:12px">
-      <p>اضغط مطوّل على الكرت لتشوف دورك. شيل إصبعك وبيتخبّى.</p>
-      <div class="hold" id="hold" style="--c:${r.c}">
-        <div class="back">${ic("eye")}<span>اضغط مطوّل</span></div>
-        <div class="face">${ic(p.role,"big")}<span class="team">${r.t==="m"?"المافيا":"الصالحين"}</span><h2>${r.n}</h2><p>${r.d}</p>
-          ${r.t==="m"?`<p class="mates">${mates.length?"رفقاتك بالمافيا: "+mates.join("، "):"إنت المافيا الوحيد"}</p>`:""}</div></div>
+      <p>اضغط مطوّل لتشوف دورك. شيل إصبعك وبيتخبّى.</p>
+      <div class="hold flip3d" id="hold" style="--c:${r.c}"><div class="hin">
+        <div class="back"><span class="bmark">${ic("eye")}</span><b>مافيا الحارة</b><span>اضغط مطوّل</span></div>
+        <div class="face"><i class="burst" aria-hidden="true"></i>${ic(p.role,"big")}<span class="team">${r.t==="m"?"المافيا":"الصالحين"}</span><h2>${r.n}</h2><p>${r.d}</p>
+          ${r.t==="m"?`<p class="mates">${mates.length?"رفقاتك بالمافيا: "+mates.join("، "):"إنت المافيا الوحيد"}</p>`:""}</div></div></div>
       <button class="btn main" data-a="hid" ${D.seen?"":"disabled"}>شفت دوري، خبّيه وسلّم الموبايل</button></div>`;
     holdBind($("#hold"),()=>{if(!D.seen){D.seen=true;$('[data-a="hid"]').disabled=false}});
     $('[data-a="hid"]').onclick=()=>{D.open=false;D.i++;

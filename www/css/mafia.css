@@ -186,3 +186,26 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15;text-wrap:balance}
 /* v3.8: أدوار جديدة */
 .rtog.na{opacity:.4}
 .lnk{background:none;border:0;color:var(--gold);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:4px 6px}
+
+/* كرت الدور: قلبة سريعة بموشن */
+.hold.flip3d{perspective:1100px;background:none!important;box-shadow:none!important}
+.flip3d .hin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,1.25,.35,1)}
+.flip3d.show .hin{transform:rotateY(180deg)}
+.flip3d .back,.flip3d .face{position:absolute;inset:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;border-radius:24px;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;text-align:center}
+.flip3d .back{background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 12px,transparent 12px 24px),var(--s1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.flip3d .back b{font-family:var(--display,inherit);font-size:1.3rem;color:var(--ink,#fff)}
+.flip3d .bmark{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(229,56,59,.14);animation:mbreath 2.2s ease-in-out infinite}
+.flip3d .bmark .ic{width:44px;height:44px;color:var(--red)}
+.flip3d .face{transform:rotateY(180deg);background:radial-gradient(110% 70% at 50% 15%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%),var(--s1);box-shadow:inset 0 0 0 2.5px var(--c),0 0 70px -16px var(--c)}
+.flip3d .face .burst{position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent 0 8%,color-mix(in srgb,var(--c) 30%,transparent) 8% 10%,transparent 10% 25%,color-mix(in srgb,var(--c) 30%,transparent) 25% 27%,transparent 27% 50%,color-mix(in srgb,var(--c) 30%,transparent) 50% 52%,transparent 52% 75%,color-mix(in srgb,var(--c) 30%,transparent) 75% 77%,transparent 77%);opacity:0;pointer-events:none}
+.flip3d.show .face .burst{animation:mburst .9s ease-out .12s both}
+.flip3d .face>*:not(.burst){position:relative}
+.flip3d.show .face .ic{animation:mpop .5s cubic-bezier(.2,1.6,.4,1) .15s both}
+.flip3d.show .face h2{animation:mrise .4s ease-out .24s both}
+.flip3d.show .face .team{animation:mrise .4s ease-out .18s both}
+.flip3d.show .face p{animation:mrise .4s ease-out .32s both}
+@keyframes mpop{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+@keyframes mrise{from{transform:translateY(14px);opacity:0}}
+@keyframes mburst{0%{opacity:0;transform:scale(.4) rotate(0)}30%{opacity:1}100%{opacity:0;transform:scale(1.2) rotate(40deg)}}
+@keyframes mbreath{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.flip3d .hin{transition:none}.flip3d.show .face *,.flip3d .bmark{animation:none!important}}
