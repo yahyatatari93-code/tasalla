@@ -113,3 +113,8 @@
 .o-buzz.on:active{transform:translateY(12px);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 50%,#000),0 14px 30px -10px #000}
 .o-buzz.won{filter:none;box-shadow:0 0 0 10px color-mix(in srgb,var(--c) 40%,transparent),0 18px 0 color-mix(in srgb,var(--c) 50%,#000)}
 @keyframes bzp{50%{transform:scale(1.03)}}
+
+.o-top{display:flex;flex-direction:column;gap:6px;padding:8px 2px}
+.o-h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,8.5vw,2.4rem);line-height:1.2}
+.o-hero{text-align:start!important;align-items:flex-start}
+.o-hero .o-emo{font-size:2rem}

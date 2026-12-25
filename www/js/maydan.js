@@ -496,8 +496,8 @@ const ROUND_T={
     lines:["قبل كل مربع: مزاد، كل فريق بيراهن من نقاطه","أعلى رهان بيلعب المربع","صح = القيمة + الرهان · غلط = بيخسر الرهان"]}
 };
 const FORMATS={
-  cup:{n:"بطولة بأشواط",tag:"منصوح فيها",d:"السهرة بتمشي على 3 أشواط وكل شوط بيرفع الحماس: عادي، بعدين مبارزات، وبالآخر مزاد. وبين كل شوط وشوط ترتيب الفرق."},
-  free:{n:"لوحة حرّة",tag:"كلاسيكي",d:"كل المربعات مفتوحة من أول اللعبة وقانون واحد: صح بتاخد القيمة، غلط صفر."}
+  cup:{n:"بطولة بأشواط",tag:"منصوح فيها",d:"٣ أشواط: عادي، بعدين مبارزات، وبالآخر مزاد."},
+  free:{n:"لوحة حرّة",tag:"كلاسيكي",d:"كل المربعات مفتوحة من الأول."}
 };
 function buildRounds(size,format){
   const n=SIZES[size].vals.length,all=[...Array(n).keys()];
@@ -841,11 +841,38 @@ function renderSetup(){
   const saved=LS.get("maydan_state",null),canResume=saved&&!saved.lab&&saved.phase&&saved.phase!=="end"&&saved.phase!=="setup";
   app.innerHTML=`<section class="setup">
   <header class="hero">
-    <span class="kick">${ico("crown","#FFB72B")} نسخة الفرق</span>
+    <span class="kick">فرق ضد فرق · شاشة كبيرة</span>
     <h1>لوحة <em>الميدان</em></h1>
-    <p>لوحة مربعات مقلوبة: كل عمود لعبة مختلفة، وكل صف أصعب. الفريق الأخسر بيختار أول، وبين المربعات في كنز، وقنبلة، وتجميد.</p>
+    <p hidden>لوحة مربعات مقلوبة: كل عمود لعبة مختلفة، وكل صف أصعب. الفريق الأخسر بيختار أول، وبين المربعات في كنز، وقنبلة، وتجميد.</p>
   </header>
-  <div class="blockx lab"><h3>${ico("eye","#3CCFAE")} مختبر الألعاب <small>جرّب أي لعبة لحالها وقيّمها</small></h3>
+  ${canResume?`<button class="btn resume" id="resume">${ico("swords","#1A1030")} كمّلوا السهرة اللي وقفت <small>${saved.teams.map(t=>esc(t.n)+" "+t.score).join(" · ")}</small></button>`:""}
+  <div class="blockx peoplex"><h3>اللاعبين <small>التطبيق بيقسّمكن فرق</small></h3>
+    <div class="padd"><input id="pIn" maxlength="16" placeholder="اسم اللاعب" autocomplete="off"><button class="btn" id="pAdd">ضيف</button></div>
+    <div class="pchips2">${(setup.people||[]).map((p,i)=>`<span>${esc(p)}<button data-prm="${i}" aria-label="شيل">×</button></span>`).join("")||`<em>لسّا ما في أسماء. فيكن تلعبوا بأسماء الفرق بس.</em>`}</div>
+    ${(setup.people||[]).length>=2?`<div class="splitrow"><span>كم فريق؟</span>${[2,3,4].map(n=>`<button class="tcnt${setup.teams.length===n?" on":""}" data-tcnt="${n}">${n}</button>`).join("")}<button class="btn go" id="doSplit">🎲 قسّموهم عالفرق</button></div>`:""}</div>
+  <div class="blockx"><h3>الفرق</h3>
+    <div class="teamsin">${setup.teams.map((n,i)=>`<div class="tcard" style="--tc:${setup.colors[i]}"><label class="tin" style="--tc:${setup.colors[i]}">${crest(i,22)}<input data-t="${i}" value="${esc(n)}" maxlength="16" aria-label="اسم الفريق ${i+1}">${setup.teams.length>2?`<button class="x" data-rm="${i}" aria-label="شيل الفريق">×</button>`:""}</label>
+      ${setup.members&&setup.members[i]&&setup.members[i].length?`<div class="tmem">${setup.members[i].map(m=>`<span style="--tc:${setup.colors[i]}"><i>${esc(m.slice(0,1))}</i>${esc(m)}</span>`).join("")}</div>`:""}
+      <div class="cpick">${PALETTE.map(p=>{const taken=setup.colors.some((c,k)=>k!==i&&c===p.c);return `<button class="cdot${setup.colors[i]===p.c?" on":""}" style="--cc:${p.c}" data-col="${i}" data-c="${p.c}" ${taken?"disabled":""} aria-label="${p.n}" title="${p.n}"></button>`}).join("")}</div></div>`).join("")}
+    ${setup.teams.length<4?`<button class="tin add" id="addT">+ فريق</button>`:""}</div></div>
+  <div class="blockx"><h3>حجم اللوحة</h3>
+    <div class="sizes">${Object.entries(SIZES).map(([k,z])=>`<button class="size${setup.size===k?" on":""}" data-size="${k}"><b>${z.n}</b><span>${z.cols} ألعاب × ${z.vals.length} صفوف</span><small>${z.min} · ${z.sp.length} مربعات مخفية</small></button>`).join("")}</div></div>
+  <div class="blockx"><h3>نظام السهرة</h3>
+    <div class="sizes fmts">${Object.entries(FORMATS).map(([k,f])=>`<button class="size${setup.format===k?" on":""}" data-fmt="${k}"><b>${f.n} <em>${f.tag}</em></b><span>${f.d}</span>${k==="cup"?`<small>${buildRounds(setup.size,"cup").map(r=>ROUND_T[r.t].e+" "+ROUND_T[r.t].n).join(" ← ")} ← 👑 الحسم</small>`:""}</button>`).join("")}</div></div>
+  <div class="blockx stagex"><h3>المرحلة</h3>
+    <div class="sizes stages">${[1,2].map(k=>{const lk=k>stageUnlocked();return `<button class="size stg${(setup.stage||1)===k?" on":""}${lk?" locked":""}" data-stage="${k}" ${lk?"disabled":""}><b>${lk?"🔒":STAGES[k].e} ${STAGES[k].n}</b><span>${STAGES[k].d}</span>${lk?`<small>بتنفتح لما تخلّصوا لوحة كاملة بالمرحلة الأولى للآخر</small>`:""}</button>`}).join("")}</div></div>
+  <details class="blockx fold"><summary>فئات الإيموجي</summary>
+    <div class="emocats">${Object.entries(EMO_CATS).map(([k,c])=>`<button class="ecat${setup.emoCats.includes(k)?" on":""}" data-ecat="${k}">${c.e} ${c.n} <small>${emoPool().filter(x=>x[1]===k).length}</small></button>`).join("")}</div>
+    <div class="row2 ecatall"><button class="btn ghost" data-ecatall="1">كلهن</button><button class="btn ghost" data-ecatall="0">شيل الكل</button></div></details>
+  <button class="btn go" id="start">${ico("swords","#1A1030")} افتحوا اللوحة</button>
+  <details class="blockx fold"><summary>شرح الألعاب</summary>
+  <div>
+    <div class="glist">${GAME_ORDER.map(g=>`<div class="gi" style="--gc:${GAMES[g].c}">${ico(GAMES[g].i,GAMES[g].c)}<b>${GAMES[g].n}</b><span>${GAMES[g].short}</span></div>`).join("")}</div>
+    <div class="splist">${Object.entries(SPECIALS).map(([k,s])=>`<div class="spi" style="--gc:${s.c}">${ico(s.i,s.c)}<b>${s.n}</b><span>${s.t}</span></div>`).join("")}
+      ${MIRROR_ON?`<div class="spi" style="--gc:#C9C4FF">${ico("mirror","#C9C4FF")}<b>المرآة</b><span>مع كل فريق مرآة وحدة: بترجّع القنبلة أو السرقة على اللي بعتها</span></div>`:""}</div></div>
+  <div class="tips"><h3>الكبس</h3><p>كل فريق بيكبس على لونه بالشاشة، أو على رقمه بالكيبورد <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> (أو أزرار أركيد USB). بدكن تلفزيون؟ وصّلوا اللابتوب، أو افتحوا <a href="#screen" target="_blank" rel="noopener">شاشة عرض تانية</a> بنفس المتصفح.</p></div>
+  </details>
+  <details class="blockx lab fold"><summary>مختبر الألعاب</summary>
     <div class="lvsel"><span>المستوى:</span>${[1,2,3,4,5].map(l=>`<button class="lv${labLv===l?" on":""}" data-lv="${l}">${l*100}<small>${LVN[l]}</small></button>`).join("")}</div>
     <div class="labgrid">${GAME_ORDER.map(g=>{const r=ratings().filter(x=>x.g===g&&!x.sp);const last=r[r.length-1];
       return `<button class="labbtn" data-lab="${g}" style="--gc:${GAMES[g].c}">${ico(GAMES[g].i,GAMES[g].c)}<b>${GAMES[g].n}</b>${last?`<em>${last.ok?"👍":"👎"}</em>`:""}</button>`}).join("")}</div>
@@ -853,33 +880,7 @@ function renderSetup(){
     <div class="labgrid sp">${Object.keys(SPECIALS).filter(k=>MIRROR_ON||k!=="steal").map(k=>{const r=ratings().filter(x=>x.sp===k);const last=r[r.length-1];
       return `<button class="labbtn" data-labsp="${k}" style="--gc:${SPECIALS[k].c}">${ico(SPECIALS[k].i,SPECIALS[k].c)}<b>${SPECIALS[k].n}</b>${last?`<em>${last.ok?"👍":"👎"}</em>`:""}</button>`}).join("")}</div>
     ${ratings().length?`<div class="ratesum"><pre id="rtxt">${esc(ratingsText())}</pre><div class="row2"><button class="btn" id="copyR">انسخ التقييمات وابعتلي ياها</button><button class="btn ghost" id="clrR">امسح التقييمات</button></div></div>`:""}
-  </div>
-  ${canResume?`<button class="btn resume" id="resume">${ico("swords","#1A1030")} كمّلوا السهرة اللي وقفت <small>${saved.teams.map(t=>esc(t.n)+" "+t.score).join(" · ")}</small></button>`:""}
-  <div class="blockx stagex"><h3>المرحلة</h3>
-    <div class="sizes stages">${[1,2].map(k=>{const lk=k>stageUnlocked();return `<button class="size stg${(setup.stage||1)===k?" on":""}${lk?" locked":""}" data-stage="${k}" ${lk?"disabled":""}><b>${lk?"🔒":STAGES[k].e} ${STAGES[k].n}</b><span>${STAGES[k].d}</span>${lk?`<small>بتنفتح لما تخلّصوا لوحة كاملة بالمرحلة الأولى للآخر</small>`:""}</button>`}).join("")}</div></div>
-  <div class="blockx peoplex"><h3>اللاعبين <small>اكتبوا الأسماء، والتطبيق بيقسّمكن</small></h3>
-    <div class="padd"><input id="pIn" maxlength="16" placeholder="اسم اللاعب" autocomplete="off"><button class="btn" id="pAdd">ضيف</button></div>
-    <div class="pchips2">${(setup.people||[]).map((p,i)=>`<span>${esc(p)}<button data-prm="${i}" aria-label="شيل">×</button></span>`).join("")||`<em>لسّا ما في أسماء. فيكن تلعبوا بأسماء الفرق بس.</em>`}</div>
-    ${(setup.people||[]).length>=2?`<div class="splitrow"><span>كم فريق؟</span>${[2,3,4].map(n=>`<button class="tcnt${setup.teams.length===n?" on":""}" data-tcnt="${n}">${n}</button>`).join("")}<button class="btn go" id="doSplit">🎲 قسّموهم عالفرق</button></div>`:""}</div>
-  <div class="blockx"><h3>الفرق</h3>
-    <p class="hint" style="margin:0 0 8px">كل فريق بيختار لونه. الشاشة كلها بتتلوّن بلون الفريق اللي دوره.</p>
-    <div class="teamsin">${setup.teams.map((n,i)=>`<div class="tcard" style="--tc:${setup.colors[i]}"><label class="tin" style="--tc:${setup.colors[i]}">${crest(i,22)}<input data-t="${i}" value="${esc(n)}" maxlength="16" aria-label="اسم الفريق ${i+1}">${setup.teams.length>2?`<button class="x" data-rm="${i}" aria-label="شيل الفريق">×</button>`:""}</label>
-      ${setup.members&&setup.members[i]&&setup.members[i].length?`<div class="tmem">${setup.members[i].map(m=>`<span style="--tc:${setup.colors[i]}"><i>${esc(m.slice(0,1))}</i>${esc(m)}</span>`).join("")}</div>`:""}
-      <div class="cpick">${PALETTE.map(p=>{const taken=setup.colors.some((c,k)=>k!==i&&c===p.c);return `<button class="cdot${setup.colors[i]===p.c?" on":""}" style="--cc:${p.c}" data-col="${i}" data-c="${p.c}" ${taken?"disabled":""} aria-label="${p.n}" title="${p.n}"></button>`}).join("")}</div></div>`).join("")}
-    ${setup.teams.length<4?`<button class="tin add" id="addT">+ فريق</button>`:""}</div></div>
-  <div class="blockx"><h3>${ico("smile","#FFB72B")} فئات حزّر بالإيموجي <small>اختاروها حسب اللي عم يلعبوا معكن</small></h3>
-    <div class="emocats">${Object.entries(EMO_CATS).map(([k,c])=>`<button class="ecat${setup.emoCats.includes(k)?" on":""}" data-ecat="${k}">${c.e} ${c.n} <small>${emoPool().filter(x=>x[1]===k).length}</small></button>`).join("")}</div>
-    <div class="row2 ecatall"><button class="btn ghost" data-ecatall="1">كلهن</button><button class="btn ghost" data-ecatall="0">شيل الكل</button></div></div>
-  <div class="blockx"><h3>نظام السهرة</h3>
-    <div class="sizes fmts">${Object.entries(FORMATS).map(([k,f])=>`<button class="size${setup.format===k?" on":""}" data-fmt="${k}"><b>${f.n} <em>${f.tag}</em></b><span>${f.d}</span>${k==="cup"?`<small>${buildRounds(setup.size,"cup").map(r=>ROUND_T[r.t].e+" "+ROUND_T[r.t].n).join(" ← ")} ← 👑 الحسم</small>`:""}</button>`).join("")}</div></div>
-  <div class="blockx"><h3>حجم اللوحة</h3>
-    <div class="sizes">${Object.entries(SIZES).map(([k,z])=>`<button class="size${setup.size===k?" on":""}" data-size="${k}"><b>${z.n}</b><span>${z.cols} ألعاب × ${z.vals.length} صفوف</span><small>${z.min} · ${z.sp.length} مربعات مخفية</small></button>`).join("")}</div></div>
-  <div class="blockx"><h3>الألعاب باللوحة</h3>
-    <div class="glist">${GAME_ORDER.map(g=>`<div class="gi" style="--gc:${GAMES[g].c}">${ico(GAMES[g].i,GAMES[g].c)}<b>${GAMES[g].n}</b><span>${GAMES[g].short}</span></div>`).join("")}</div>
-    <div class="splist">${Object.entries(SPECIALS).map(([k,s])=>`<div class="spi" style="--gc:${s.c}">${ico(s.i,s.c)}<b>${s.n}</b><span>${s.t}</span></div>`).join("")}
-      ${MIRROR_ON?`<div class="spi" style="--gc:#C9C4FF">${ico("mirror","#C9C4FF")}<b>المرآة</b><span>مع كل فريق مرآة وحدة: بترجّع القنبلة أو السرقة على اللي بعتها</span></div>`:""}</div></div>
-  <div class="blockx tips"><h3>الكبس</h3><p>كل فريق بيكبس على لونه بالشاشة، أو على رقمه بالكيبورد <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> (أو أزرار أركيد USB). بدكن تلفزيون؟ وصّلوا اللابتوب، أو افتحوا <a href="#screen" target="_blank" rel="noopener">شاشة عرض تانية</a> بنفس المتصفح.</p></div>
-  <button class="btn go" id="start">${ico("swords","#1A1030")} افتحوا اللوحة</button>
+  </details>
   </section>`;
   $$("[data-t]").forEach(el=>el.oninput=()=>{setup.teams[+el.dataset.t]=el.value;LS.set("maydan_setup",setup)});
   $$("[data-rm]").forEach(el=>el.onclick=()=>{const k=+el.dataset.rm;setup.teams.splice(k,1);setup.colors.splice(k,1);setup.members=null;fixColors();LS.set("maydan_setup",setup);renderSetup()});

@@ -29,7 +29,7 @@ const head=(extra="")=>`<div class="top"><div class="brand">${IN_APP?`<a class="
 function screenNames(){
   const C=["var(--a)","var(--b)"];
   app.innerHTML=`${head()}<section class="hero"><span class="kick">الثنائي · بحضور الجميع</span><h1>مستحيل <em>تكملوا</em> للآخر</h1>
-    <p>الثنائي بيقعد قدام الشلة، والأسئلة بتسخن من «تسخين» لـ«مستحيل». معكم 3 قلوب و2 جوكر، وكل رفض بيكلّفكم قلب. السؤال الوحيد: بتقدروا تكملوا للآخر؟</p></section>
+    <p>5 مستويات، 3 قلوب، وجوكرين. كل رفض بيكلّفكم قلب.</p></section>
   <div class="card"><h3>مين الثنائي؟</h3><div class="pl">${F.p.map((x,i)=>`<label class="pi" style="--c:${C[i]}"><span class="dot"></span><input id="n${i}" value="${esc(x.n)}" placeholder="${i?"الاسم التاني":"الاسم الأول"}" maxlength="14" aria-label="الاسم ${i+1}">
     <span class="gsel">${[["m","هو"],["f","هي"]].map(([g,l])=>`<button data-g="${i}${g}" class="${x.g===g?"on":""}">${l}</button>`).join("")}</span></label>`).join("")}</div></div>
   <button class="btn go" id="next">التالي: ملف العلاقة</button>`;

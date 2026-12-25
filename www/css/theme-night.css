@@ -1,0 +1,110 @@
+/* ============================================================
+   تسلّى غو — «ليل السهرة»
+   هوية وحدة لكل التطبيق: خلفية كحلي غامقة، سطح واحد، لون مميز واحد (زعفراني)،
+   ولون كل لعبة بس كنقطة أو حافة صغيرة. بلا تدرّجات، بلا ظلال تقيلة، بلا حدود.
+   بينحمّل آخر شي بكل صفحة.
+   ============================================================ */
+:root,:root[data-theme],:root[data-theme="dark"],:root[data-theme="light"]{
+  color-scheme:dark;
+  --bg:#0F0E1A!important; --surface:#1A1830!important; --surface-2:#221F3D!important; --glass:#1A1830!important;
+  --ink:#F5F2FF!important; --muted:#A9A3C9!important; --line:#2A2748!important; --shadow:rgba(0,0,0,.45)!important;
+  --accent:#FFB72B; --accent-ink:#0F0E1A; --danger:#FF7A6B;
+
+  --r:22px; --r-sm:16px; --tail:22px;
+  --bubble:22px; --bubble-sm:16px;
+  --coral-ink:#FF8A79!important; --mint-ink:#4FD9B8!important;
+}
+html,body{background:var(--bg)!important;color:var(--ink)}
+body{font-family:var(--body)}
+.bg{display:none!important}
+
+/* الهيدر: شفاف وهادي */
+.top{background:transparent!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;padding-inline:0!important}
+.top .pill,.pill{background:var(--surface)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;border-radius:14px!important;min-height:40px}
+
+/* الأزرار: أساسي زعفراني مسطّح، وثانوي سطح */
+.btn.main,.btn.go,button.main,.o-btn:not(.alt):not(.ghost),.tg-exitno{
+  background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important;border:0!important;background-image:none!important}
+.btn.alt,.btn.ghost,.btn.soft,.o-btn.alt,.tg-exityes{background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important;border:0!important;background-image:none!important}
+.o-btn.ghost{background:transparent!important;color:var(--muted)!important;box-shadow:none!important}
+.btn,.o-btn{border-radius:18px!important}
+.btn[disabled],.o-btn[disabled]{opacity:.4}
+
+/* البطاقات والأسطح */
+.card,.o-card,.panel,.box,.sheet,.seatcard,.seatprof{border:0!important;box-shadow:none!important}
+.o-card{background:var(--surface)!important}
+.o-hero{background:var(--surface)!important}
+
+/* شريط التقدّم */
+.o-progress,.prog{background:var(--surface-2)!important}
+
+/* نوافذ */
+.tg-exitbox,.tg-sheet,.tg-modal>div{background:var(--surface)!important;box-shadow:0 30px 80px -20px #000!important}
+.tg-exit{background:rgba(8,7,16,.78)!important}
+
+/* دائرة الحرف */
+.tg-ini{color:#0F0E1A!important}
+
+/* حقول الكتابة */
+input,textarea,select{color:var(--ink)}
+.o-in,.tg-in,input[type=text],input[type=password]{background:var(--bg)!important;border:1.5px solid var(--line)!important;border-radius:14px!important}
+.o-in:focus,.tg-in:focus,input:focus{border-color:var(--accent)!important;outline:none}
+
+::selection{background:var(--accent);color:var(--accent-ink)}
+
+/* ===== رؤوس الصفحات: عنوان واحد واضح، بلا تدرّج، بلا رسومات زيادة ===== */
+.hero{background:none!important;box-shadow:none!important;border:0!important;padding-inline:0!important}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,9vw,2.6rem)!important;line-height:1.15!important;color:var(--ink)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+.hero h1 em{display:inline!important;text-shadow:none!important;filter:none!important;box-shadow:none!important;padding:0!important;background:none!important;-webkit-text-fill-color:var(--accent)!important;color:var(--accent)!important}
+.hero-art,.hero .art,.hero .emo-art,.hero .bigwrap{display:none!important}
+.hero .edition,.hero .chip,.hero .kick{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:var(--muted)!important;font-size:.82rem!important}
+.hero p{color:var(--muted)!important}
+
+/* ===== اختيار اللاعبين ===== */
+.tg-person{background:var(--surface-2)!important;box-shadow:none!important}
+.tg-person.on{background:var(--surface-2)!important;box-shadow:none!important}
+.tg-person:not(.on){opacity:.4}
+.tg-pick i{background:var(--accent)!important;color:var(--accent-ink)!important}
+.tg-add{outline-color:var(--line)!important;color:var(--accent)!important}
+.tg-btn.go{background:var(--accent)!important;color:var(--accent-ink)!important}
+.tg-btn{background:var(--surface-2)}
+
+/* ===== صفحة الشلة ===== */
+.block{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;border-radius:22px!important}
+.gbtn,.mbtn{background:var(--surface-2)!important;border:0!important;box-shadow:none!important;border-radius:18px!important}
+.gbtn .ico,.mbtn .ico{background:transparent!important}
+.gbtn .play{width:22px!important;height:22px!important;opacity:.85}
+.mbtn[aria-pressed=true],.gbtn[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)!important}
+.go,#start{background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important;border:0!important;background-image:none!important}
+.go small,.go span,#start small{color:var(--accent-ink)!important;opacity:.75}
+.go::before,.go::after{display:none!important}
+.lblrow .dots,.label .dots{display:none!important}
+[class*="seg"] button{background:transparent;border:0!important;box-shadow:none!important}
+[class*="seg"] button[aria-pressed=true],[class*="seg"] button.on{background:var(--surface-2)!important;color:var(--ink)!important}
+.switch input:checked+*,.switch .knob.on,.switch[aria-checked=true]{background:var(--accent)!important}
+.hero h1 em{margin-inline-start:.22em}
+
+.label::before{display:none!important}
+
+/* ===== المافيا ===== */
+.rtog{background:var(--surface-2)!important;border:0!important;box-shadow:none!important}
+.rtog .ic,.rtog svg{color:var(--c)!important}
+.rtog.na{opacity:.4}
+.sw.on,.sw[aria-checked=true]{background:var(--accent)!important}
+.dist .chip,.chip.red,.chip.good,.chip.pink{border:0!important;box-shadow:none!important}
+.opt{border-color:var(--line)!important}
+
+/* ===== الميدان ===== */
+.blockx{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:22px!important}
+.blockx h3{color:var(--ink)!important}
+details.fold>summary{cursor:pointer;list-style:none;font-family:var(--display);font-weight:700;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+details.fold>summary::after{content:"+";color:var(--muted);font-size:1.3rem}
+details.fold[open]>summary::after{content:"−"}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold[open]>summary{margin-bottom:12px}
+.size,.labbtn,.tcard,.ecat,.gi,.spi,.tin{border:0!important;box-shadow:none!important;background:var(--surface-2)!important}
+.size.on,.ecat.on,.tcnt.on{box-shadow:inset 0 0 0 2px var(--accent)!important}
+.btn.go,.btn.resume{background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none!important}
+.btn.dark{background:var(--accent)!important;color:var(--accent-ink)!important;border:0!important}
+.btn{border-color:transparent!important}
+.top .chip{background:var(--surface)!important;border:0!important}

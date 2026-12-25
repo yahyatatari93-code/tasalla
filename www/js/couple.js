@@ -62,7 +62,7 @@ function render(){
 function pick(){
   const c=couple();
   app.innerHTML=`<div class="top">${IN_APP?`<a class="ib" href="index.html" aria-label="الرئيسية">⌂</a>`:"<span></span>"}<span class="kick">الثنائي</span></div>
-  <section class="hero"><h1>مين الثنائي؟</h1><p>اختاروا اتنين من الشلة المحفوظة، أو ضيفوا حالكم. بعدها كل الألعاب بتعرفكم، ونتايجكم بتنحفظ لتشوفوا قدّيش صريحين وقدّيش متوافقين.</p></section>
+  <section class="hero"><h1>مين الثنائي؟</h1><p>اختاروا اتنين، والنتايج بتنحفظ إلكن.</p></section>
   <section class="games" style="margin-bottom:14px">
     <a class="game" href="online.html?g=know" style="--c:#22BFA0"><span class="gi">🌐</span><div><b>كل واحد بمكان (أونلاين)</b><small>التلات ألعاب من موبايلين، حتى لو كنتو ببلدين</small></div><span class="go">‹</span></a>
   </section>

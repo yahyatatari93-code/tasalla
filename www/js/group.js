@@ -38,8 +38,8 @@ const GAMES={
   pts:["نفّذ: عدد النجوم","ما كمّله: المتحدّي +1","رفض: المتحدّي بياخد النجوم، والضحية −1"]}
 };
 const MODES={
- elim:{n:"الإقصاء",s:"كل كم جولة، آخر اثنين بالنقاط بيروحوا على تصويت سري، والأكتر أصوات بيطلع",ic:"door"},
- classic:{n:"الكلاسيكي",s:"ما حدا بيطلع: الكل بيلعب كل الجولات، وكل واحد بيجمع نقاطه، والأعلى بياخد التاج",ic:"coin"}
+ elim:{n:"الإقصاء",s:"كل كم جولة بيطلع واحد",ic:"door"},
+ classic:{n:"الكلاسيكي",s:"الكل للآخر، والأعلى بيربح",ic:"coin"}
 };
 
 /* ---------------- state ---------------- */
@@ -274,30 +274,30 @@ function renderSetup(){
   const n=S.players.length;
   const est=S.rounds;
   stage.innerHTML=`
-  <section class="hero"><span class="edition">تسلّى غو · الشلة · 3 إلى 12 لاعب</span>
+  <section class="hero"><span class="edition">3 لـ 12 لاعب · موبايل واحد</span>
     <div class="hero-art live" aria-hidden="true"><span>${svg("bomb")}</span><span>${svg("said")}</span><span>${svg("hot")}</span><span>${svg("spy")}</span></div>
     <h1>سهرة<em>الشلة</em></h1>
-    <p>موبايل واحد بالنص، و${Object.keys(GAMES).filter(k=>k!=="dare"||S.dareOn).length} ألعاب بتتناوب، ونقاط بتتجمّع لكل واحد بكل السهرات.</p></section>
+    </section>
   ${window.TG?`<section class="block" id="crewBox"></section>`:`<section class="block" id="crewSlot"><span class="label">اللاعبين (${n})</span>
     <div class="players">${S.players.map((p,i)=>`<span class="chip" data-i="${esc(p.slice(0,1))}" style="--cc:${CC[i%7]}">${esc(p)}<button data-del="${i}" aria-label="احذف ${esc(p)}">×</button></span>`).join("")}</div>
     <form class="addrow" id="addForm"><input id="newName" type="text" maxlength="14" placeholder="اسم لاعب جديد" autocomplete="off" aria-label="اسم لاعب جديد"><button type="submit">أضف</button></form></section>`}
-  <section class="block"><div class="lblrow"><span class="label">طريقة الحساب</span><button class="linkish" id="rulesBtn">كيف بتنحسب النقاط؟</button></div>
+  <section class="block"><div class="lblrow"><span class="label">الحساب</span><button class="linkish" id="rulesBtn">كيف؟</button></div>
     <div class="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mbtn" data-m="${k}" aria-pressed="${S.mode===k}"><span class="ico">${svg(m.ic)}</span><span><b>${m.n}</b><small>${m.s}</small></span></button>`).join("")}</div>
     ${S.mode==="elim"?`<span class="label">منودّع واحد كل:</span>
       <div class="seg4 seg3c">${EVERY_OPTS.map(v=>`<button data-every="${v}" aria-pressed="${S.every===v}">${v} جولات</button>`).join("")}</div>
-      <p class="hint">بعد كل ${S.every} جولات: آخر اثنين بالنقاط بيدخلوا منطقة الخطر، كل واحد إلو خطاب بقاء، والباقيين والأشباح بيصوّتوا بالسر. الأكتر أصوات بيطلع. مع ${n} لاعبين بيصير في ${Math.max(0,n-2)} تصويتات (حوالي ${Math.max(0,n-2)*S.every} جولة)، وبعدين النهائي بين آخر اثنين.</p>`
+      <p class="hint">كل ${S.every} جولات بيطلع واحد بالتصويت.</p>`
     :`<span class="label">عدد الجولات</span>
       <div class="seg4">${[8,12,16,20].map(v=>`<button data-r="${v}" aria-pressed="${S.rounds===v}">${v}</button>`).join("")}</div>
-      <p class="hint">الكلاسيكي: ما حدا بيطلع. الكل بيلعب الـ${S.rounds} جولة للآخر، وكل واحد بيجمع نقاطه، وبالآخر الأعلى نقاط بياخد التاج. منيح للقعدة الهادية لما بدكن الكل يضل باللعب.</p>`}
+      <p class="hint">ما حدا بيطلع، والأعلى نقاط بيربح.</p>`}
     <label class="switch"><input type="checkbox" id="twists" ${S.twists?"checked":""}><span class="sw" aria-hidden="true"></span>
-      <span><b>المفاجآت</b><small>جولات ذهبية، حرامي، سلسلة نار${S.mode==="elim"?"، دروع ولعنات الأشباح":""}</small></span></label></section>
-  <section class="block"><span class="label">اكبس على لعبة لتلعبها لحالها، أو اختار السهرة المخلوطة</span>
+      <span><b>المفاجآت</b><small>جولات ذهبية وحرامي وأكتر</small></span></label></section>
+  <section class="block"><span class="label">الألعاب</span>
     <div class="games">${Object.entries(GAMES).filter(([k])=>k!=="dare"||S.dareOn).map(([k,g])=>`<button class="gbtn" data-g="${k}" style="--gc:${g.c}" aria-label="العب ${g.n}"><span class="ico">${svg(k)}</span><span class="gtxt"><b>${g.n}</b><small>${g.s}</small></span><span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M11 3.5v9L4 8z" fill="currentColor"/></svg></span></button>`).join("")}</div>
     <label class="switch"><input type="checkbox" id="spicy" ${S.spicy?"checked":""}><span class="sw" aria-hidden="true"></span>
-      <span><b>أسئلة جريئة</b><small>«مين ما بتأمنه على سر؟»، «مين بيصب الزيت عالنار؟»… للقعدات اللي بتتحمّل الصراحة</small></span></label>
-    <div class="addon"><span><b>🔒 لعبة التحدي ${S.dareOn?"(ظاهرة)":"(مخفية)"}</b><small>على طرف، بتطلع بس إذا فعّلتوها</small></span><button class="pill" id="dareTg">${S.dareOn?"خبّيها":"فعّلها"}</button></div></section>
-  ${totalsHTML(null,8)?`<section class="block"><div class="lblrow"><span class="label">🏆 رصيد الشلة (كل السهرات)</span><button class="linkish" id="resetTot">صفّر</button></div>${totalsHTML(null,8)}</section>`:""}
-  <button class="go" id="start">سهرة مخلوطة<small>${MODES[S.mode].n} · ${Object.keys(GAMES).length-MIXED_OUT.length} ألعاب بالدور (بدون مين فينا والتحدي والكرسي الساخن)</small></button>
+      <span><b>أسئلة جريئة</b><small>للقعدات اللي بتتحمّل الصراحة</small></span></label>
+    <div class="addon"><span><b>لعبة التحدي</b><small>${S.dareOn?"ظاهرة":"مخفية"}</small></span><button class="pill" id="dareTg">${S.dareOn?"خبّيها":"فعّلها"}</button></div></section>
+  ${totalsHTML(null,8)?`<section class="block"><div class="lblrow"><span class="label">رصيد الشلة</span><button class="linkish" id="resetTot">صفّر</button></div>${totalsHTML(null,8)}</section>`:""}
+  <button class="go" id="start">سهرة مخلوطة<small>${MODES[S.mode].n} · ${Object.keys(GAMES).length-MIXED_OUT.length} ألعاب بالدور</small></button>
   <p class="note">${LIBRARY.toLocaleString("en")} بطاقة وكلمة · ما بيتكرر شي لحد ما تخلص المكتبة كلها${seenCount()?` · لعبتوا ${Math.min(seenCount(),LIBRARY).toLocaleString("en")} لهلق <button class="linkish" id="resetSeen">صفّر</button>`:""}</p>
   <p class="note">الأجوبة المكتوبة ما بتنحفظ أبداً.</p>`;
   if(window.TG&&!TG.crew.all().length&&S.players.length){const ids=S.players.map(n=>TG.crew.add(n).id);TG.crew.save(null,ids)}
@@ -1308,7 +1308,7 @@ function finish(){
     ${aw.length?`<span class="label">ألقاب الليلة</span><div class="awards">${aw.map(([[p,n],k,t,f])=>`<div class="award" style="--ac:${GAMES[k]?GAMES[k].c:"var(--who)"}"><span class="ico">${svg(k)}</span><small>${t}</small><strong>${esc(p)}</strong><small>${f(n)}</small></div>`).join("")}</div>`:""}
     <span class="label">الترتيب الكامل</span>
     <ol class="board">${r.map((x,i)=>`<li class="${x.out?"gh":""}"><span class="rank">${i+1}</span><span class="nm">${esc(x.p)}${x.out?`<small>طلع بالجولة ${x.out}</small>`:""}<small class="totgain">رصيده بالشلة: ${T0[x.p]?T0[x.p].pts:x.pts}</small></span><span></span><b>${num(x.pts)}</b></li>`).join("")}</ol>
-    <span class="label">🏆 رصيد الشلة (كل السهرات)</span>${totalsHTML(S.players,12)}
+    <span class="label">رصيد الشلة</span>${totalsHTML(S.players,12)}
     <button class="go" id="again">سهرة جديدة بنفس الشلة</button></section>`;
   $("#again").onclick=renderSetup;window.scrollTo({top:0});
 }

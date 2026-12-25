@@ -63,13 +63,12 @@ function needName(){const m=me();if(!m.name||m.name.length<2){err="اكتب اس
 
 function renderHome(){
   stage.innerHTML=`
-  <section class="o-card o-hero"><div class="o-emo">📱📱📱</div>
-    <h1 class="o-h">كل واحد على موبايلو</h1>
-    <p class="o-sub">واحد بيفتح السهرة، والباقيين بيدخلو بالكود أو بالـ QR.</p></section>
+  <section class="o-top"><h1 class="o-h1">كل واحد على موبايلو</h1>
+    <p class="o-sub">واحد بيفتح السهرة، والباقيين بيدخلو بالكود.</p></section>
   <section class="o-card">${nameBlock()}
     ${err?`<p class="o-err" role="alert">${esc(err)}</p>`:""}
-    <button class="o-btn" id="create" type="button">🎉 افتح سهرة جديدة</button>
-    <button class="o-btn alt" id="toJoin" type="button">🔑 ادخل بكود</button>
+    <button class="o-btn" id="create" type="button">افتح سهرة جديدة</button>
+    <button class="o-btn alt" id="toJoin" type="button">ادخل بكود</button>
     <p class="o-note">${me().uid?`داخل بحساب «${esc(me().name)}»، نقاطك بتنحفظ.`:`بتقدر تلعب كضيف. إذا عملت <button class="o-link" id="toAcct" type="button">حساب</button> بتنحفظ نقاطك.`}</p>
   </section>`;
   bindName();
@@ -850,6 +849,7 @@ $("#acctBtn").onclick=()=>{view="account";err="";render()};
 window.addEventListener("beforeunload",()=>{if(room)room.leave()});
 const qc=new URLSearchParams(location.search).get("c"),qr=new URLSearchParams(location.search).get("resume");
 if(qc){view="join"}
+if(new URLSearchParams(location.search).get("acct")){view="account"}
 render();
 if(qr){(async()=>{let h=null;try{h=JSON.parse(sessionStorage.getItem("tg_host_"+TGO.cleanCode(qr))||"null")}catch(e){}
   if(!h)return;try{room=new TGO.Room(TGO.cleanCode(qr),{host:true});await room.connect();wire();H=h;view="room";push();history.replaceState(null,"","online.html")}catch(e){toast(e.message);room=null;render()}})()}
