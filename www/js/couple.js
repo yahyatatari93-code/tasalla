@@ -46,7 +46,7 @@ function render(){
   if(!c)return pick();
   const m=meters(c),[A,B]=c.p;
   app.innerHTML=`<div class="top">${IN_APP?`<a class="ib" href="index.html" aria-label="الرئيسية">⌂</a>`:"<span></span>"}<span class="kick">الثنائي</span></div>
-  <section class="pair"><div class="avs">${TG.avatar(A.av,72,A.skin)}<span class="hrt">❤</span>${TG.avatar(B.av,72,B.skin)}</div>
+  <section class="pair"><div class="avs">${TG.initial(A.n,72)}<span class="hrt">❤</span>${TG.initial(B.n,72)}</div>
     <h1>${esc(A.n)} <i>و</i> ${esc(B.n)}</h1><button class="link" id="chg">غيّر الثنائي</button></section>
   <section class="meters">${gauge(m.honesty,"الصراحة",m.honesty==null?"من «مستحيل تكملوا للآخر»":m.reached>5?"كمّلتوا للآخر 🏆":`وصلتوا للمستوى ${m.reached} من 5`,"#FF4D4D")}
     ${gauge(m.match,"التوافق",m.match==null?"من «مين بيعرفني أكتر»":m.knowN>1?`معدّلكم ${m.matchAvg}% بـ${m.knowN} جولات`:"آخر جولة","#9F91F6")}</section>

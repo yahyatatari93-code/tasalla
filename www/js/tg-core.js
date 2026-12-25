@@ -83,6 +83,14 @@ function avatar(k,size=44,skin=0){
   return `<svg class="tg-av" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${a.n}"><rect width="64" height="64" rx="20" fill="${a.bg}"/><circle cx="32" cy="36" r="22" fill="${face}"/>${extra(k)}${eyes(k)}${mouth(k)}</svg>`;
 }
 
+/* دائرة فيها أول حرف من الاسم (بدل الشخصيات) */
+const INI_C=["#FF6B57","#8B7BF2","#22BFA0","#FFB72B","#FF7AA2","#4FA3F7","#F28C38","#3CCFAE"];
+function initial(name,size=44){
+  name=String(name||"؟").trim();const ch=[...name.replace(/^(ال)(?=..)/,"")][0]||"؟";
+  let h=0;for(const c of name)h=(h*31+c.codePointAt(0))>>>0;const bg=INI_C[h%INI_C.length];
+  return `<span class="tg-ini" style="width:${size}px;height:${size}px;background:${bg};font-size:${Math.round(size*.46)}px" role="img" aria-label="${esc(name)}">${esc(ch)}</span>`;
+}
+
 /* ---------------- الشلة المحفوظة ---------------- */
 const CK="tg_crew_v1";
 const crew={
@@ -101,18 +109,14 @@ function editPlayer(p,onDone){
   p=p||{n:"",g:"m",av:AV_KEYS[crew.all().length%AV_KEYS.length],skin:0};
   const m=document.createElement("div");m.className="tg-modal";
   const draw=()=>{m.innerHTML=`<div class="tg-sheet" role="dialog" aria-label="لاعب">
-    <div class="tg-pv">${avatar(p.av,84,p.skin)}<div><b>${esc(p.n||"لاعب جديد")}</b><span>${AV[p.av].n}</span></div></div>
+    <div class="tg-pv">${initial(p.n||"؟",64)}<div><b>${esc(p.n||"لاعب جديد")}</b></div></div>
     <input class="tg-in" id="tgN" maxlength="16" placeholder="الاسم" value="${esc(p.n)}" aria-label="الاسم">
     <div class="tg-seg">${[["m","شب"],["f","صبية"]].map(([g,l])=>`<button data-g="${g}" class="${p.g===g?"on":""}">${l}</button>`).join("")}</div>
-    <p class="tg-lbl">مين هو بالشلة؟</p>
-    <div class="tg-avgrid">${AV_KEYS.map(k=>`<button data-av="${k}" class="${p.av===k?"on":""}" aria-label="${AV[k].n}">${avatar(k,52,p.skin)}<small>${AV[k].n}</small></button>`).join("")}</div>
-    <div class="tg-skins">${SKIN.map((c,i)=>`<button data-sk="${i}" class="${p.skin===i?"on":""}" style="background:${c}" aria-label="لون ${i+1}"></button>`).join("")}</div>
     <div class="tg-row">${p.id?`<button class="tg-btn ghost" data-del>شيل من الشلة</button>`:""}<button class="tg-btn go" data-ok>حفظ</button></div>
     <button class="tg-btn ghost" data-x>إلغاء</button></div>`;
     const keep=()=>{p.n=m.querySelector("#tgN").value.trim()};
     m.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{keep();p.g=b.dataset.g;draw()});
-    m.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{keep();p.av=b.dataset.av;draw()});
-    m.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{keep();p.skin=+b.dataset.sk;draw()});
+    m.querySelector("#tgN").oninput=e=>{const pv=m.querySelector(".tg-pv");if(pv){p.n=e.target.value.trim();pv.innerHTML=`${initial(p.n||"؟",64)}<div><b>${esc(p.n||"لاعب جديد")}</b></div>`}};
     m.querySelector("[data-x]").onclick=()=>m.remove();
     const del=m.querySelector("[data-del]");if(del)del.onclick=()=>{crew.remove(p.id);m.remove();onDone&&onDone(null)};
     m.querySelector("[data-ok]").onclick=()=>{keep();if(!p.n){m.querySelector("#tgN").focus();return}
@@ -130,7 +134,7 @@ function crewPicker(el,opt){
     const ps=crew.all();sel=sel.filter(id=>ps.some(p=>p.id===id));
     el.innerHTML=`<div class="tg-crew"><div class="tg-ch"><b>${opt.title}</b><span>${sel.length} مختار${ps.length?` · <button class="tg-link" data-all>${sel.length===ps.length?"شيل الكل":"اختار الكل"}</button>`:""}</span></div>
       ${ps.length?"":`<p class="tg-empty">ما في شلة محفوظة لسّا. ضيفوا أسماءكم مرة وحدة، وبتضل محفوظة لكل الألعاب.</p>`}
-      <div class="tg-people">${ps.map(p=>{const k=sel.indexOf(p.id);return `<div class="tg-person ${k>=0?"on":""}"><button class="tg-pick" data-id="${p.id}" aria-pressed="${k>=0}">${avatar(p.av,48,p.skin)}<b>${esc(p.n)}</b>${k>=0?`<i>${k+1}</i>`:""}</button><button class="tg-edit" data-ed="${p.id}" aria-label="تعديل ${esc(p.n)}">✎</button></div>`}).join("")}
+      <div class="tg-people">${ps.map(p=>{const k=sel.indexOf(p.id);return `<div class="tg-person ${k>=0?"on":""}"><button class="tg-pick" data-id="${p.id}" aria-pressed="${k>=0}">${initial(p.n,48)}<b>${esc(p.n)}</b>${k>=0?`<i>${k+1}</i>`:""}</button><button class="tg-edit" data-ed="${p.id}" aria-label="تعديل ${esc(p.n)}">✎</button></div>`}).join("")}
         <button class="tg-person tg-add" data-add><span>+</span><b>لاعب جديد</b></button></div>
       ${sel.length&&sel.length<opt.min?`<p class="tg-warn">لازم ${opt.min} على الأقل</p>`:""}</div>`;
     el.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(sel.includes(id))sel=sel.filter(x=>x!==id);else if(sel.length<opt.max)sel.push(id);commit()});
@@ -291,6 +295,7 @@ document.addEventListener("click",e=>{
   e.preventDefault();e.stopPropagation();confirmExit(()=>{location.href=h});
 },true);
 const st2=document.createElement("style");st2.textContent=`
+.tg-ini{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;color:#14122A!important;font-family:"Alexandria","Readex Pro",sans-serif;font-weight:800;line-height:1;user-select:none}
 .tg-exit{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(8,6,18,.72);backdrop-filter:blur(4px);animation:tgfade .2s ease}
 .tg-exitbox{width:min(360px,100%);display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center;padding:22px 18px 18px;border-radius:22px;background:#1B1730;color:#F4F1FF;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.08);font-family:"Readex Pro",system-ui,sans-serif}
 .tg-exiti{font-size:2.6rem;line-height:1}
@@ -302,5 +307,5 @@ const st2=document.createElement("style");st2.textContent=`
 .tg-exitbox button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes tgfade{from{opacity:0}}`;document.head.appendChild(st2);
 
-window.TG={avatar,AV,AV_KEYS,crew,crewPicker,editPlayer,keepAwake,sfx,say,hasArabicVoice,sound,soundToggle,rules,esc,isPlaying,confirmExit};
+window.TG={avatar,initial,AV,AV_KEYS,crew,crewPicker,editPlayer,keepAwake,sfx,say,hasArabicVoice,sound,soundToggle,rules,esc,isPlaying,confirmExit};
 })();

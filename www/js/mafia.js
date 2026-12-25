@@ -65,7 +65,7 @@ const isM=i=>R[P(i).role].t==="m";
 const nm=i=>esc(P(i).n);
 const T=window.TG||null;
 /* أفاتار اللاعب من الشلة المحفوظة */
-const avOf=(name,size=40)=>{if(!T)return "";const p=T.crew.byName(name);return p?T.avatar(p.av,size,p.skin):""};
+const avOf=(name,size=40)=>T?T.initial(name,size):"";
 const av=(i,size)=>avOf(P(i).n,size);
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 let timerH=null;function clearT(){if(timerH){clearInterval(timerH);timerH=null}}
