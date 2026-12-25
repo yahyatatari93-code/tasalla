@@ -407,7 +407,7 @@ const EMOJI_X=[
 /* المحتوى القديم بفئات الأنواع الجديدة */
 const EMO_OLDMAP={"فيلم":"world","كرتون":"toon","أكلة":"food","رياضة":"foot","مدينة":"place","مكان":"place","مثل":"proverb","شخصية":"people","أغنية":"song","قصة":"toon"};
 function emoPool(){
-  const all=EMOJI_X.slice(),have=new Set(all.map(x=>x[3]));
+  const all=EMOJI_X.concat(window.MORE_EMOJI||[]),have=new Set(all.map(x=>x[3]));
   (typeof EMOJI!=="undefined"?EMOJI:[]).forEach(e=>{
     let k=EMO_OLDMAP[e[1]];
     if(e[1]==="مسلسل")k=/باب الحارة|ضيعة/.test(e[3])?"syser":"world";
@@ -463,8 +463,8 @@ try{Object.entries(HARD_QUIZ).forEach(([k,a])=>{if(QUIZ[k])QUIZ[k].push(...a)});
 const STAGES={1:{n:"المرحلة الأولى",e:"🔥",d:"من «متوسط» لـ«مستحيل» بكل الألعاب"},2:{n:"المرحلة التانية",e:"💀",d:"أسئلة أشمل وأصعب بكل الألعاب لحد «جحيم»، والقيم دبل"}};
 const stageUnlocked=()=>Math.min(2,Math.max(1,+LS.get("maydan_unlock",1)||1));
 function SZ(size,stage){const z=SIZES[size];
-  if((stage||1)<2)return Object.assign({},z,{lvs:size==="full"?[2,3,4,5,5]:[2,3,4,5]});
-  return Object.assign({},z,{vals:z.vals.map(v=>v*2),lvs:size==="full"?[4,5,5,6,6]:[4,5,6,6]})}
+  if((stage||1)<2)return Object.assign({},z,{lvs:size==="long"?[1,2,3,3,4,5,5]:size==="full"?[2,3,4,5,5]:[2,3,4,5]});
+  return Object.assign({},z,{vals:z.vals.map(v=>v*2),lvs:size==="long"?[4,4,5,5,6,6,6]:size==="full"?[4,5,5,6,6]:[4,5,6,6]})}
 CHAIN_T2[6]=18;
 /* تقسيم اللاعبين على الفرق */
 function splitPeople(){const ps=shuffle((setup.people||[]).slice()),n=setup.teams.length;setup.members=setup.teams.map(()=>[]);ps.forEach((p,i)=>setup.members[i%n].push(p))}
@@ -476,7 +476,8 @@ function emoPct(T){const dur=(T.dur||DUR.emoji)*1000,el=Math.max(0,dur-remaining
 const emoNow=T=>Math.max(10,Math.round(T.v*emoPct(T)/10)*10);
 try{GAMES.chain.short="45 ثانية، بالدور، وصلوا لرقم كبير";GAMES.chain.how=GAMES.chain.how.map(h=>h.replace(/40 ثانية/g,"45 ثانية"))}catch(e){}
 const SIZES={quick:{n:"سريعة",cols:4,vals:[100,200,300,500],lvs:[1,2,3,5],sp:["kanz","bomb","freeze","duel"],min:"≈ 25 دقيقة"},
-             full:{n:"كاملة",cols:5,vals:[100,200,300,400,500],lvs:[1,2,3,4,5],sp:["kanz","kanz","bomb","bomb","freeze","freeze","duel","duel"],min:"≈ 50 دقيقة"}};
+             full:{n:"كاملة",cols:5,vals:[100,200,300,400,500],lvs:[1,2,3,4,5],sp:["kanz","kanz","bomb","bomb","freeze","freeze","duel","duel"],min:"≈ 50 دقيقة"},
+             long:{n:"طويلة",cols:5,vals:[100,200,300,400,500,600,800],lvs:[1,2,2,3,4,5,5],sp:["kanz","kanz","kanz","bomb","bomb","bomb","freeze","freeze","duel","duel","duel"],min:"≈ 75 دقيقة"}};
 window.__tgPlaying=()=>!!S&&!S.lab&&!["setup","end"].includes(S.phase);
 let setup=LS.get("maydan_setup",{teams:[TEAM_DEF[0].n,TEAM_DEF[1].n],size:"quick"});
 if(!setup.format)setup.format="cup";
@@ -501,6 +502,7 @@ const FORMATS={
 function buildRounds(size,format){
   const n=SIZES[size].vals.length,all=[...Array(n).keys()];
   if(format!=="cup")return[{t:"normal",rows:all}];
+  if(size==="long")return[{t:"normal",rows:[0,1,2]},{t:"duel",rows:[3,4]},{t:"auction",rows:[5,6]}];
   return size==="full"?[{t:"normal",rows:[0,1]},{t:"duel",rows:[2,3]},{t:"auction",rows:[4]}]
                       :[{t:"normal",rows:[0,1]},{t:"duel",rows:[2]},{t:"auction",rows:[3]}];
 }

@@ -24,6 +24,8 @@ const FILES = [
   "./js/couples-content.js",
   "./js/couples.js",
   "./js/maydan.js",
+  "./js/maydan-more.js",
+  "./js/hot-content.js",
   "./js/maydan-content.js",
   "./js/mafia.js",
   "./js/impossible.js",
