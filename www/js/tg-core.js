@@ -307,5 +307,6 @@ const st2=document.createElement("style");st2.textContent=`
 .tg-exitbox button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes tgfade{from{opacity:0}}`;document.head.appendChild(st2);
 
+setTimeout(()=>document.documentElement.classList.add("settled"),1200);
 window.TG={avatar,initial,AV,AV_KEYS,crew,crewPicker,editPlayer,keepAwake,sfx,say,hasArabicVoice,sound,soundToggle,rules,esc,isPlaying,confirmExit};
 })();

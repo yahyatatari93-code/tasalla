@@ -133,3 +133,17 @@ details.fold[open]>summary{margin-bottom:12px}
 [data-game] .block>.label::after,[data-game] .blockx>h3::before,[data-game] .card>h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--game);order:-1}
 .menub,.ib{width:40px;height:40px;display:inline-grid!important;place-items:center;text-decoration:none}
 .top .brand{font-family:var(--display);font-weight:800}
+
+/* ===== حركة: دخول ناعم وكبسات حيّة ===== */
+@keyframes tgUp{from{transform:translateY(12px);opacity:0}}
+html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o-top))>*{animation:tgUp .45s cubic-bezier(.2,1,.4,1) both}
+html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o-top))>*:nth-child(2){animation-delay:.04s}
+html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o-top))>*:nth-child(3){animation-delay:.08s}
+html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o-top))>*:nth-child(n+4){animation-delay:.12s}
+.btn,.o-btn,.go,.gbtn,.mbtn,.pill,.tg-pick,.o-vote,.size,.h-online{transition:transform .12s ease,filter .2s,box-shadow .25s}
+.btn:active,.o-btn:active,.go:active,.gbtn:active,.mbtn:active,.o-vote:active,.size:active{transform:scale(.96)}
+.btn.main,.go,#start,.o-btn:not(.alt):not(.ghost){box-shadow:0 14px 34px -18px var(--accent)!important}
+.gbtn:hover,.mbtn:hover{filter:brightness(1.12)}
+.gbtn .ico svg{transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.gbtn:hover .ico svg{transform:rotate(-8deg) scale(1.1)}
+@media (prefers-reduced-motion:reduce){:is(#stage,.setup,.app)>*{animation:none!important}}
