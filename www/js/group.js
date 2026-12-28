@@ -752,6 +752,9 @@ const LV=[null,{n:"تسخين",f:"🙂"},{n:"دافي",f:"🌶"},{n:"حامي",f
 const LADDER=[0,1,2,3,4,5,6],PER=[0,3,3,4,4,3,3],TOPLV=6,SEAT_T=20;
 /* كل درجة الوقت أقصر، والجوكر بس بأول 4 درجات، والمستحيل 3 أسئلة */
 const SEAT_TL=[0,25,25,22,20,18,18],JOKER_MAX=4;
+/* فتيل الكرسي: وقت واحد لكل الكرسي. كل ما جاوبت أسرع، بيضل معك وقت أكتر.
+   كل درجة جديدة بتعطيك نَفَس +12 ثانية، والشلة فيها تكبس «تهرّب!» وبتاكل من فتيلك 5 ثواني */
+const FUSE0=120000,FUSE_LV=12000,DODGE=5000,DODGE_MAX=2;
 const HOT_ALL=()=>HOT_IMP.concat(typeof HOT_MORE!=="undefined"?HOT_MORE:[]);
 let PROF={};try{PROF=JSON.parse(localStorage.getItem("tg_profiles")||"{}")||{}}catch(e){}
 function saveProf(){try{localStorage.setItem("tg_profiles",JSON.stringify(PROF))}catch(e){}}
@@ -778,7 +781,7 @@ function rHotSeat(){
       <button class="btn main" id="go">يلا عالكرسي 🔥</button></section>`;
     stage.querySelector(".seatprof").onclick=e=>{const b=e.target.closest(".seg3 button");if(!b)return;const k=b.parentNode.dataset.k,v=b.dataset.v;
       pr[k]=k==="kids"?v==="true":v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
-    $("#go").onclick=()=>{PROF[p]={g:pr.g,st:pr.st,kids:pr.kids,z:pr.z};saveProf();d.lv=1;d.i=0;d.joker=1;d.q=null;d.burn=[];go("q")};
+    $("#go").onclick=()=>{PROF[p]={g:pr.g,st:pr.st,kids:pr.kids,z:pr.z};saveProf();d.lv=1;d.i=0;d.joker=1;d.q=null;d.burn=[];d.fuse=FUSE0;d.fmax=FUSE0;d.boom=false;go("q")};
   }else if(G.step==="q"){
     const pr=d.pr,fl=seatFlags(pr),others=alive().filter(x=>x!==p),free=others.filter(x=>!d.burn.includes(x));
     if(!d.q){
@@ -786,34 +789,52 @@ function rHotSeat(){
       const ALL=HOT_ALL(),src=ALL.filter(ok);
       const pk=src.length?pickF("imp"+d.lv,src.map(q=>q[2])):null;
       d.qk=pk?ALL.find(q=>q[2]===pk&&q[0]===d.lv)[3]:"";d.q=pk||"احكي أكتر شي بتستحي منه عملته السنة الماضية.";
-      d.x=others.length?rnd(others.filter(x=>!d.burn.includes(x)).length?others.filter(x=>!d.burn.includes(x)):others):p;d.t0=Date.now();
+      d.x=others.length?rnd(others.filter(x=>!d.burn.includes(x)).length?others.filter(x=>!d.burn.includes(x)):others):p;d.t0=Date.now();d.dodge=0;
     }
+    if(d.fuse==null){d.fuse=FUSE0;d.fmax=FUSE0}
+    d.tq=Date.now();
     const lv=LV[d.lv],banked=LADDER[d.lv-1],isP=d.qk==="p";
     stage.innerHTML=`<div class="ladder">${[1,2,3,4,5,6].map(k=>`<i class="${k<d.lv?"done":k===d.lv?"on":""}"><b>${LV[k].f}</b><span>${LV[k].n}</span></i>`).join("")}</div>
       <div class="cardwrap"><article class="card seatcard lv${Math.min(5,d.lv)}${isP?" pq":""}"><div class="head"><span class="sticker">${svg("hot")}درجة ${d.lv}: ${lv.n} ${lv.f}</span><span>سؤال ${PER.slice(1,d.lv).reduce((a,b)=>a+b,0)+d.i+1} من ${PER.reduce((a,b)=>a+b,0)}</span></div>
         <div class="to">عالكرسي: <b>${esc(p)}</b></div>
         <p class="q">${esc(fmtSeat(d.q,p,pr,d.x))}</p>
-        <p class="seattime" id="st">${SEAT_TL[d.lv]}</p>
+        <div class="fuse" aria-hidden="true"><i id="fz" style="width:${Math.max(0,d.fuse/d.fmax*100)}%"></i><b class="spark"></b></div>
+        <p class="seattime" id="st">${Math.ceil(d.fuse/1000)}</p>
         ${isP?`<div class="seatpick">${others.map(x=>`<button data-sp="${esc(x)}" ${d.burn.includes(x)?"disabled":""}>${d.burn.includes(x)?"🔥 ":""}${esc(x)}</button>`).join("")}</div>`:""}
-        <p class="howto">${isP?"اكبس على اسم. الاسم بينحرق. ":""}السؤال الجاي بيطلع لحالو لما يخلص الوقت.${banked?nfix(` · مثبّت معك +${banked}`):""}</p></article></div>
+        <p class="howto">${isP?"اكبس على اسم بسرعة، والاسم بينحرق.":"جاوب بسرعة واكبس «التالي». الفتيل ما بيوقف."}${banked?nfix(` · مثبّت معك +${banked}`):""}</p></article></div>
       ${d.burn.length&&!isP?`<div class="burned">🔥 محروقين: ${d.burn.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
-      <div class="seatbtns"><button class="btn" id="out">انسحب</button><button class="btn" id="jk" ${d.joker&&d.lv<=JOKER_MAX?"":"disabled"}>🃏 جوكر${!d.joker?" (راح)":d.lv>JOKER_MAX?" (ممنوع هون)":""}</button></div>`;
-    const answered=()=>{stopAll();beep(900,.05);d.q=null;d.i++;
+      ${isP?"":`<button class="btn main seatnext" id="nxq">التالي ←</button>`}
+      <div class="seatbtns"><button class="btn" id="out">انسحب</button><button class="btn dodge" id="dg" ${d.dodge>=DODGE_MAX?"disabled":""}>🚨 تهرّب! <small>−5 ث</small></button><button class="btn" id="jk" ${d.joker&&d.lv<=JOKER_MAX?"":"disabled"}>🃏 جوكر${!d.joker?" (راح)":d.lv>JOKER_MAX?" (ممنوع)":""}</button></div>`;
+    const spend=()=>{d.fuse-=Date.now()-d.tq;d.tq=Date.now()};
+    const answered=()=>{stopAll();spend();if(d.fuse<=0)return boom();beep(900,.05);d.q=null;d.i++;
       if(d.i>=PER[d.lv]){d.i=0;d.lv++;
         if(d.lv>TOPLV){d.done=TOPLV;return go("res")}
-        toast(`ثبّتت +${LADDER[d.lv-1]}! الدرجة الجاية: ${LV[d.lv].n} ${LV[d.lv].f}`);buzz(60)}
+        d.fuse+=FUSE_LV;d.fmax=Math.max(d.fmax,d.fuse);
+        toast(`ثبّتت +${LADDER[d.lv-1]}! نَفَس جديد +12 ثانية · ${LV[d.lv].n} ${LV[d.lv].f}`);buzz(60)}
       render()};
-    const left0=Math.max(1,SEAT_TL[d.lv]-Math.floor((Date.now()-d.t0)/1000));
-    timer(left0,l=>{const t=$("#st");if(t){t.textContent=l>0?l:"خلص!";t.classList.toggle("hot",l<=5)}if(l>0&&l<=5)beep(700,.04)},()=>{beep(300,.15);answered()});
-    stage.querySelectorAll("[data-sp]").forEach(b2=>b2.onclick=()=>{d.burn.push(b2.dataset.sp);answered()});
-    $("#jk").onclick=()=>{if(!d.joker||d.lv>JOKER_MAX)return;stopAll();d.joker=0;d.q=null;beep(500,.08);render()};
-    $("#out").onclick=()=>{stopAll();d.done=d.lv-1;go("res")};
+    const boom=()=>{stopAll();d.fuse=0;d.boom=true;d.done=d.lv-1;beep(120,.5);buzz([300,80,300]);document.body.classList.add("boomfx");setTimeout(()=>{document.body.classList.remove("boomfx");go("res")},700)};
+    let lastS=-1;
+    const tick=()=>{const left=d.fuse-(Date.now()-d.tq),sec=Math.max(0,Math.ceil(left/1000));
+      const t=$("#st"),fz=$("#fz");if(!t)return;
+      t.textContent=sec;t.classList.toggle("hot",sec<=15);t.classList.toggle("crit",sec<=5);
+      if(fz)fz.style.width=Math.max(0,left/d.fmax*100)+"%";
+      if(sec!==lastS){lastS=sec;if(sec<=15&&sec>0)beep(sec<=5?880:600,.035)}
+      if(left<=0)boom()};
+    const iv=setInterval(()=>{if(!document.body.contains(stage.querySelector(".seatcard"))){clearInterval(iv);return}tick()},100);
+    cleanup=(c=>()=>{clearInterval(iv);c&&c()})(cleanup);tick();
+    stage.querySelectorAll("[data-sp]").forEach(b2=>b2.onclick=()=>{d.burn.push(b2.dataset.sp);clearInterval(iv);answered()});
+    const nx=$("#nxq");if(nx)nx.onclick=()=>{clearInterval(iv);answered()};
+    $("#dg").onclick=()=>{if(d.dodge>=DODGE_MAX)return;d.dodge++;d.fuse-=DODGE;beep(250,.12);buzz([60,40,60]);
+      const c=stage.querySelector(".seatcard");if(c){c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
+      toast("🚨 الشلة بتقول تهرّبت! −5 ثواني. جاوب منيح");if(d.dodge>=DODGE_MAX)$("#dg").disabled=true;tick()};
+    $("#jk").onclick=()=>{if(!d.joker||d.lv>JOKER_MAX)return;clearInterval(iv);stopAll();spend();d.joker=0;d.q=null;beep(500,.08);render()};
+    $("#out").onclick=()=>{clearInterval(iv);stopAll();spend();d.done=d.lv-1;go("res")};
   }else if(G.step==="res"){
-    const v=LADDER[d.done],top=d.done>=TOPLV;
+    const left=Math.max(0,Math.round((d.fuse||0)/1000)),tb=d.done>=TOPLV?Math.floor(left/15):0,v=LADDER[d.done]+tb,top=d.done>=TOPLV;
     if(!d.scored){d.scored=true;if(v)award(p,v,top?"وصل للآخر عالكرسي":`عالكرسي لدرجة ${LV[d.done].n}`);G.st.seat[p]=Math.max(G.st.seat[p]||0,top?7:d.done);if(top){beep(1300,.3);buzz([80,50,80,50,200])}}
     stage.innerHTML=`<section class="duelscr"><div class="badge draw live">${svg(top?"crown":"hot")}</div>
       <h2>${(f=>top?`${esc(p)} ${f?"وصلت":"وصل"} للمستحيل! 💀`:d.done?`${esc(p)} ${d.caught?(f?"انكشفت":"انكشف")+" بدرجة «"+LV[d.done+1].n+"» 🤥":(f?"وقفت":"وقف")+" عند «"+LV[d.done].n+"»"}`:`${esc(p)} ${f?"انسحبت":"انسحب"} من أولها 🐔`)(d.pr&&d.pr.g==="f")}</h2>
-      <p>${v?nfix(`+${v} نقاط`):"ولا نقطة"}${d.timeout?" · خلص الوقت":""}${d.burn&&d.burn.length?` · حرق ${d.burn.length} أسماء`:""}</p>
+      <p>${d.boom?"💥 انفجر الفتيل! ":""}${v?nfix(`+${v} نقاط`):"ولا نقطة"}${tb?nfix(` (فيها +${tb} للوقت اللي ضل: ${left} ث)`):""}${d.burn&&d.burn.length?` · حرق ${d.burn.length} أسماء`:""}</p>
       <div class="ladder small">${[1,2,3,4,5,6].map(k=>`<i class="${k<=d.done?"done":""}"><b>${LV[k].f}</b><span>${LV[k].n}</span></i>`).join("")}</div>
       <button class="btn main" id="nx">حصيلة الجولة</button></section>`;
     $("#nx").onclick=()=>{rotate();endRound()};

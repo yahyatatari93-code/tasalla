@@ -431,3 +431,15 @@
 
 .top:has(#homeBtn[hidden]) #onlineBtn{display:none}
 #onlineBtn{margin-inline-start:auto}
+/* فتيل الكرسي الساخن */
+.fuse{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:visible;margin:6px 0 2px}
+.fuse i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px;background:linear-gradient(90deg,#FF6B57,#FFB72B);transition:width .1s linear}
+.fuse .spark{display:none}
+.seattime.crit{animation:fusepulse .5s ease-in-out infinite;color:#FF4D4D}
+@keyframes fusepulse{50%{transform:scale(1.15)}}
+.seatnext{width:100%;min-height:58px;font-size:1.15rem}
+.btn.dodge{color:#FF8A79}
+.seatcard.shake{animation:seatshake .4s}
+@keyframes seatshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+body.boomfx{animation:boomfx .7s}
+@keyframes boomfx{0%{background:#FF4D4D}100%{background:var(--bg)}}
