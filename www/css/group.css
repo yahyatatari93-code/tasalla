@@ -443,3 +443,25 @@
 @keyframes seatshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 body.boomfx{animation:boomfx .7s}
 @keyframes boomfx{0%{background:#FF4D4D}100%{background:var(--bg)}}
+
+/* ---- مبارزة الكرسي ---- */
+.seatmode{margin-bottom:6px}
+.duelvs{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 2px;font-family:var(--display);font-weight:800;font-size:1.35rem}
+.duelvs b{flex:1;text-align:center;background:var(--surface-2,#221F3D);border-radius:16px;padding:12px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duelvs i{font-style:normal;color:var(--accent,#FFB72B);font-size:1rem}
+.duelvs.big i{font-size:1.7rem}
+.btn.small{padding:8px 12px;min-height:0;font-size:.92rem;align-self:center}
+.duelbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.duelbar span{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface,#1A1830);border-radius:14px;padding:8px 10px;border:2px solid transparent;transition:border-color .25s,transform .25s}
+.duelbar span:last-child{justify-content:flex-end}
+.duelbar span.on{border-color:var(--game,#FF6B57);transform:scale(1.03)}
+.duelbar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:9ch}
+.duelbar i{font-style:normal;font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--accent,#FFB72B)}
+.duelbar em{font-style:normal;font-weight:700;color:var(--muted,#A9A3C9);white-space:nowrap}
+.duelbtns{grid-template-columns:1fr 1.4fr}
+.penalty{background:linear-gradient(135deg,rgba(229,56,59,.18),rgba(255,183,43,.12));border:1px dashed rgba(255,183,43,.5);border-radius:18px;padding:14px;margin:12px 0;text-align:center}
+.penalty span{display:block;font-weight:800;color:var(--accent,#FFB72B);margin-bottom:6px}
+.penalty p{margin:0;font-size:1.05rem;line-height:1.6}
+.duelvs b{min-width:0}
+.duelvs i{flex:none;white-space:nowrap}
+.duelvs.big b{font-size:1.1rem}

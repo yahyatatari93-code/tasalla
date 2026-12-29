@@ -342,7 +342,7 @@ function rulesSheet(){
     <h4>${svg("ghost")}الأشباح</h4><p>اللي بيطلع بيضل معنا: بيأشّر وبيحزر وبيحكم، وعنده <b>لعنة وحدة</b> بياخد فيها نقطتين من أي لاعب لسا باللعبة.</p>
     <h4>${svg("coin")}الجولة الذهبية</h4><p>كل النقاط بالجولة دبل، الربح والخسارة.</p>
     <h4>${svg("bag")}جولة الحرامي</h4><p>أكثر واحد ربح بالجولة بيسرق نقطتين من اللي بيختاره.</p>
-    <h4>${svg("hot")}الكرسي الساخن</h4><p>واحد عالكرسي بيعبّي بطاقة تعريف (شب أو صبية، مرتبط أو لا، عنده ولاد أو لا)، وبعدها خمس درجات أسئلة: تسخين، دافي، حامي، نار، جحيم. كل درجة سؤالين، والجحيم 3. وكل درجة بتخلصها بتثبّت نقاط (1، 1، 2، 3)، والوصول للآخر +4. بتقدر تنسحب أي وقت وبتاخد المثبّت، ومعك جوكر واحد.</p>
+    <h4>${svg("hot")}الكرسي الساخن</h4><p>طريقتين: <b>⚔️ مبارزة</b> (اتنين، 8 أسئلة، نفس السؤال لكل واحد و20 ثانية، الشلة بتحكم مين أجرأ، وكل واحد معه رمية بيرمي فيها السؤال على خصمو بنقطتين، والخسران عليه عقوبة) أو <b>🔥 لحالو</b> (6 درجات من التسخين للمستحيل، وفتيل دقيقتين لكل الكرسي، والشلة فيها تكبس «تهرّب!»).</p>
     <h4>${svg("hot")}سلسلة نار</h4><p>إذا ربحت نقاط بثلاث جولات ورا بعض: +2 بونص.</p>
     <h4>${svg("herd")}فكّر غير</h4><p>كل واحد بيكتب جوابه بالسر. اللي جوابه لحاله +1، واللي جوابهم متل بعض بيطلعوا. منكمّل لحد ما يضل اثنين، وهدول +1 بونص.</p>
     <h4>${svg("dare")}التحدي</h4><p>المتحدّي بيختار الضحية، وبيختار تحدي من 3 (★ لـ★★★). الضحية يا بينفّذ للآخر وبياخد النجوم، يا بيرفض والنجوم بتروح للمتحدّي وهو −1. والتحديات بتصعب مع تقدّم السهرة.</p>
@@ -768,19 +768,111 @@ function fmtSeat(t,p,pr,x){
   const xf=((PROF[x]||{}).g==="f");t=t.replace(/\{x:([^|}]*)\|([^}]*)\}/g,(_,m,w)=>xf?w:m);
   return t.replace(/\{S\}/g,p).replace(/\{X\}/g,x).replace(/\{P\}/g,partner).replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,w)=>f?w:m);
 }
+function sfxTap(){beep(700,.03)}
+function duelFoe(p,not){const o=alive().filter(x=>x!==p&&x!==not);const pool=o.length?o:alive().filter(x=>x!==p);if(!pool.length)return p;const mn=Math.min(...pool.map(x=>G.spot[x]||0));return rnd(pool.filter(x=>(G.spot[x]||0)===mn))}
+/* ---- مبارزة الكرسي: اتنين، نفس السؤال، 20 ثانية لكل واحد، والشلة بتحكم ---- */
+const DUEL_LV=[1,2,3,3,4,5,5,6],DUEL_T=20000;
+function fmtFor(t,who,others){const g=((PROF[who]||{}).g==="f");const x=others.length?rnd(others):who;const xf=((PROF[x]||{}).g==="f");
+  return t.replace(/\{x:([^|}]*)\|([^}]*)\}/g,(_,m,w)=>xf?w:m).replace(/\{S\}/g,who).replace(/\{X\}/g,x).replace(/\{P\}/g,g?"شريكك":"شريكتك").replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,w)=>g?w:m)}
+function rDuel(){
+  const d=G.d,A=d.p,B=d.p2,others=alive().filter(x=>x!==A&&x!==B);
+  if(d.k>=DUEL_LV.length)return duelEnd();
+  const lv=DUEL_LV[d.k],val=lv>=4?2:1;
+  if(!d.q){
+    const ALL=HOT_ALL().filter(q=>q[0]===lv&&!q[1]&&(q[3]!=="x"||others.length));
+    const pk=ALL.length?pickF("duel"+lv,ALL.map(q=>q[2])):"احكي أكتر شي بتستحي منه عملته السنة الماضية.";
+    d.q=pk;d.turn=A;d.ans={};d.thrown=null;d.xs=others.length?rnd(others):null;d.tq=Date.now();d.left=DUEL_T;
+    if(d.k%2===1){d.turn=B} // بالتناوب مين بيبلّش
+  }
+  const first=d.k%2===1?B:A,second=first===A?B:A;
+  const LVo=LV[lv];
+  const head=`<div class="duelbar"><span class="${d.turn===A?"on":""}"><b>${esc(A)}</b><i>${d.sc[A]}</i></span><em>⚔️ ${d.k+1}/${DUEL_LV.length}</em><span class="${d.turn===B?"on":""}"><i>${d.sc[B]}</i><b>${esc(B)}</b></span></div>`;
+  if(G.step==="duel"){
+    const who=d.turn,foe=who===A?B:A,txt=fmtFor(d.q,who,d.xs?[d.xs]:[]);
+    const canThrow=!d.thrown&&d.thr[who]&&who===first&&!d.ans[who];
+    stage.innerHTML=head+`<div class="cardwrap"><article class="card seatcard duelcard lv${Math.min(5,lv)}"><div class="head"><span class="sticker">${svg("hot")}${LVo.n} ${LVo.f}</span><span>${d.thrown?"🎯 مرمي · نقطتين":val>1?"نقطتين":"نقطة"}</span></div>
+        <div class="to">الدور على: <b>${esc(who)}</b>${d.thrown?` <small>(${esc(d.thrown)} رماه ${(PROF[who]||{}).g==="f"?"عليها":"عليه"})</small>`:""}</div>
+        <p class="q">${esc(txt)}</p>
+        <div class="fuse" aria-hidden="true"><i id="fz" style="width:100%"></i><b class="spark"></b></div>
+        <p class="seattime" id="st">${Math.ceil(d.left/1000)}</p>
+        <p class="howto">${d.thrown?((PROF[who]||{}).g==="f"?"لازم تجاوب لحالها. إذا تهرّبت، النقطتين لاللي رماه.":"لازم يجاوب لحالو. إذا تهرّب، النقطتين لاللي رماه."):who===first?`بعدو ${esc(second)} بيجاوب نفس السؤال.`:"خلص؟ الشلة بتحكم."}</p></article></div>
+      <button class="btn main seatnext" id="ok">✓ جاوب${!d.thrown&&who===first?` ← دور ${esc(second)}`:""}</button>
+      <div class="seatbtns duelbtns"><button class="btn" id="chk">🐔 تهرّب</button>${canThrow?`<button class="btn dodge" id="thr">🎯 ارميه على ${esc(foe)}</button>`:`<span></span>`}</div>`;
+    let lastS=-1;
+    const tick=()=>{const left=d.left-(Date.now()-d.tq),sec=Math.max(0,Math.ceil(left/1000));const t=$("#st"),fz=$("#fz");if(!t)return;
+      t.textContent=sec;t.classList.toggle("hot",sec<=8);t.classList.toggle("crit",sec<=3);if(fz)fz.style.width=Math.max(0,left/DUEL_T*100)+"%";
+      if(sec!==lastS){lastS=sec;if(sec<=5&&sec>0)beep(sec<=3?880:600,.035)}
+      if(left<=0){clearInterval(iv);beep(120,.4);buzz([200,60,200]);toast(`⏰ خلص وقت ${who}!`);done(false)}};
+    const iv=setInterval(()=>{if(!document.body.contains(stage.querySelector(".duelcard"))){clearInterval(iv);return}tick()},100);
+    cleanup=(c=>()=>{clearInterval(iv);c&&c()})(cleanup);tick();
+    const done=ok=>{clearInterval(iv);stopAll();d.ans[who]=ok?1:-1;
+      if(d.thrown){const pts=2*1;if(ok){d.sc[who]+=pts;d.res={w:who,why:"جاوب عالرمية"}}else{d.sc[d.thrown]+=pts;d.res={w:d.thrown,why:`${who} تهرّب من الرمية`}}return go("dres")}
+      if(who===first){d.turn=second;d.tq=Date.now();d.left=DUEL_T;return render()}
+      // التنين خلصو
+      const a1=d.ans[first]>0,a2=d.ans[second]>0;
+      if(a1&&!a2){d.sc[first]+=val;d.res={w:first,why:`${second} تهرّب`};return go("dres")}
+      if(!a1&&a2){d.sc[second]+=val;d.res={w:second,why:`${first} تهرّب`};return go("dres")}
+      if(!a1&&!a2){d.res={w:null,why:"التنين تهرّبو 🐔🐔"};return go("dres")}
+      go("djudge")};
+    $("#ok").onclick=()=>{beep(900,.05);done(true)};
+    $("#chk").onclick=()=>{beep(250,.12);done(false)};
+    const th=$("#thr");if(th)th.onclick=()=>{clearInterval(iv);stopAll();d.thr[who]=0;d.thrown=who;d.turn=foe;d.tq=Date.now();d.left=DUEL_T;beep(1000,.08);buzz([40,30,40]);toast(`🎯 ${who} رمى السؤال على ${foe}!`);render()};
+  }else if(G.step==="djudge"){
+    namePicker(`مين جاوب أجرأ وأصدق؟`,`الشلة بتحكم (${val>1?"نقطتين":"نقطة"})`,[A,B],false,w=>{d.sc[w]+=val;d.res={w,why:"الشلة حكمت"};go("dres")},"",["التنين نار 🔥",()=>{d.sc[A]+=1;d.sc[B]+=1;d.res={w:"both",why:"التنين جاوبو منيح"};go("dres")}]);
+    stage.insertAdjacentHTML("afterbegin",head);
+  }else if(G.step==="dres"){
+    const r=d.res;
+    stage.innerHTML=head+`<section class="duelscr"><div class="badge draw live">${svg(r.w?"crown":"hot")}</div>
+      <h2>${r.w==="both"?"تعادل بهالسؤال 🔥":r.w?`${esc(r.w)} أخدها`:"ولا حدا أخدها"}</h2><p>${esc(r.why)}</p>
+      <button class="btn main" id="nx">${d.k+1>=DUEL_LV.length?"النتيجة ⚔️":"السؤال الجاي ←"}</button></section>`;
+    $("#nx").onclick=()=>{d.k++;d.q=null;d.res=null;go("duel")};
+  }
+}
+function duelEnd(){
+  const d=G.d,A=d.p,B=d.p2,a=d.sc[A],b=d.sc[B],w=a>b?A:b>a?B:null,l=w?(w===A?B:A):null;
+  if(!d.scored){d.scored=true;
+    if(w){award(w,3,"ربح مبارزة الكرسي");G.st.seat[w]=Math.max(G.st.seat[w]||0,6);d.pen=draw("dare",DARE)}
+    else{award(A,1,"تعادل بالمبارزة");award(B,1,"تعادل بالمبارزة");d.pen=draw("dare",DARE)}
+    beep(1300,.3);buzz([80,50,80,50,200])}
+  stage.innerHTML=`<section class="duelscr"><div class="badge draw live">${svg("crown")}</div>
+    <h2>${w?`${esc(w)} ربح المبارزة! ⚔️`:"تعادل! ⚔️"}</h2>
+    <div class="duelvs big"><b>${esc(A)}</b><i>${a} : ${b}</i><b>${esc(B)}</b></div>
+    <div class="penalty"><span>${w?`عقوبة ${esc(l)}`:"عقوبة للتنين"}</span><p>${esc(d.pen)}</p></div>
+    <button class="btn main" id="nx">حصيلة الجولة</button></section>`;
+  $("#nx").onclick=()=>{rotate();endRound()};
+}
 function rHotSeat(){
   const d=G.d;if(!d.p)d.p=P();const p=d.p;
+  if(d.duel&&G.step!=="play")return rDuel();
   if(G.step==="play"){
     const pr=d.pr||(d.pr={...{g:"m",st:"single",kids:false,z:""},...(PROF[p]||{})});
     const seg=(k,opts)=>`<div class="seg3" data-k="${k}">${opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(pr[k])===String(v)}">${t}</button>`).join("")}</div>`;
-    stage.innerHTML=`<section class="private seatprof"><span class="sticker">${svg("hot")}عالكرسي: ${esc(p)}</span>
+    if(d.mode==null)d.mode=alive().length>=5?"duel":"solo";
+    if(d.mode==="duel"&&!d.p2)d.p2=duelFoe(p);
+    const p2=d.p2,pr2=d.pr2||(d.pr2={g:"m",...(PROF[p2]||{})});
+    const modeSeg=`<div class="seg3 seatmode" data-k="mode"><button data-v="duel" aria-pressed="${d.mode==="duel"}">⚔️ مبارزة (اتنين)</button><button data-v="solo" aria-pressed="${d.mode==="solo"}">🔥 لحالو</button></div>`;
+    stage.innerHTML=d.mode==="duel"?`<section class="private seatprof"><span class="sticker">${svg("hot")}مبارزة الكرسي</span>
+      ${modeSeg}
+      <div class="duelvs"><b>${esc(p)}</b><i>ضد</i><b>${esc(p2)}</b></div>
+      <button class="btn ghost small" id="foe" type="button">🎲 غيّر الخصم</button>
+      <p class="small">8 أسئلة، كل واحد بيجاوب على نفس السؤال وعندو <b>20 ثانية</b>. الشلة بتحكم مين كان أجرأ. وكل واحد معه <b>رمية</b> وحدة: بيرمي السؤال على خصمو وبيصير بنقطتين. الخسران عليه عقوبة.</p>
+      <span class="label">${esc(p)}</span><div class="seg3" data-k="g" data-w="1">${[["m","شب"],["f","صبية"]].map(([v,t])=>`<button data-v="${v}" aria-pressed="${pr.g===v}">${t}</button>`).join("")}</div>
+      <span class="label">${esc(p2)}</span><div class="seg3" data-k="g" data-w="2">${[["m","شب"],["f","صبية"]].map(([v,t])=>`<button data-v="${v}" aria-pressed="${pr2.g===v}">${t}</button>`).join("")}</div>
+      <button class="btn main" id="go">يلا عالمبارزة ⚔️</button></section>`
+      :`<section class="private seatprof"><span class="sticker">${svg("hot")}عالكرسي: ${esc(p)}</span>
+      ${alive().length>=3?modeSeg:""}
       <h2>${esc(p)}، عرّفنا عليك أول</h2><p class="small">على أساسها بتطلع الأسئلة. وبتنحفظ للمرة الجاية.</p>
       <span class="label">انت</span>${seg("g",[["m","شب"],["f","صبية"]])}
       <span class="label">الحالة</span>${seg("st",[["single","مو مرتبط"],["engaged","خاطب"],["married","متزوج"]])}
       <span class="label">عندك ولاد؟</span>${seg("kids",[[false,"لا"],[true,"إي"]])}
       <button class="btn main" id="go">يلا عالكرسي 🔥</button></section>`;
     stage.querySelector(".seatprof").onclick=e=>{const b=e.target.closest(".seg3 button");if(!b)return;const k=b.parentNode.dataset.k,v=b.dataset.v;
-      pr[k]=k==="kids"?v==="true":v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+      if(k==="mode"){d.mode=v;sfxTap();return render()}
+      const tgt=b.parentNode.dataset.w==="2"?pr2:pr;
+      tgt[k]=k==="kids"?v==="true":v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+    const fb=$("#foe");if(fb)fb.onclick=()=>{d.p2=duelFoe(p,d.p2);d.pr2=null;sfxTap();render()};
+    if(d.mode==="duel"){$("#go").onclick=()=>{PROF[p]={...(PROF[p]||{}),g:pr.g};PROF[p2]={...(PROF[p2]||{}),g:pr2.g};saveProf();
+      G.spot[p2]=(G.spot[p2]||0)+1;d.k=0;d.sc={[p]:0,[p2]:0};d.thr={[p]:1,[p2]:1};d.q=null;d.duel=true;go("duel")};return}
     $("#go").onclick=()=>{PROF[p]={g:pr.g,st:pr.st,kids:pr.kids,z:pr.z};saveProf();d.lv=1;d.i=0;d.joker=1;d.q=null;d.burn=[];d.fuse=FUSE0;d.fmax=FUSE0;d.boom=false;go("q")};
   }else if(G.step==="q"){
     const pr=d.pr,fl=seatFlags(pr),others=alive().filter(x=>x!==p),free=others.filter(x=>!d.burn.includes(x));
