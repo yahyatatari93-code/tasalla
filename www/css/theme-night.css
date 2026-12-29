@@ -161,3 +161,7 @@ html:not(.settled) :is(#stage:has(>.hero),.setup,.app:has(>.hero),#stage:has(>.o
 .contestants>div{background:none!important}
 .top .brand{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1}
 .top .tr{flex:none;display:flex;gap:6px;align-items:center}
+.seatpick button{background:var(--surface-2)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;min-height:52px;border-radius:16px!important;font-weight:700}
+.seatpick button[disabled]{opacity:.35}
+.seattime{font-family:var(--display);font-size:2.6rem!important;color:var(--ink)}
+.seattime.hot{color:#FF8A3D!important}

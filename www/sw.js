@@ -1,5 +1,5 @@
 // تسلّى غو — offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = "tasalla-go-v6.1.0";
+const VERSION = "tasalla-go-v6.2.0";
 const FILES = [
   "./",
   "./index.html",
@@ -26,6 +26,9 @@ const FILES = [
   "./js/maydan.js",
   "./js/maydan-more.js",
   "./js/hot-content.js",
+  "./js/party-more.js",
+  "./js/couples-more.js",
+  "./js/bigroom-content.js",
   "./js/tg-content.js",
   "./admin.html",
   "./js/admin.js",
